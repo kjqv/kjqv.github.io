@@ -518,6 +518,7 @@
   #kjMidi .sh { font-size: 12px; font-weight: 800; letter-spacing: .12em; opacity: .55; }
   #kjMidiSt { margin: 8px 0; font-weight: 700; } #kjMidiSt.ok { color: #6dff9a; } #kjMidiSt.bad { color: #ff7b7b; } #kjMidiSt.wait { color: #ffcf5a; }
   #kjMidiList div { padding: 6px 10px; margin: 4px 0; border-radius: 8px; background: rgba(255,255,255,.06); }
+  #kjMidiList div[data-midi] { cursor: pointer; }
   #kjMidiList div.hit { background: rgba(57,255,106,.15); color: #6dff9a; font-weight: 700; }
   #kjMidi .note { font-size: 13px; opacity: .75; margin: 8px 0; } #kjMidi .note:empty { display: none; }
   #kjMidi .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -939,7 +940,7 @@
   <header><div class="hd"><div class="t"><span class="nm">KJQV</span><button id="kjWarn" aria-label="About experimental features" title="Experimental">⚠️</button><button id="kjKeyBtn" aria-label="Claude API key" title="Claude API key"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3M18 5l2 2"/></svg></button><button id="kjDot" aria-label="Connection details" title="Connection"></button><button id="kjCmdBtn" aria-label="Quick actions" title="Quick actions"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
     </div>
     <div class="hb"><div id="kjCtrls"><div class="btns"><button id="kjScanBtn" aria-label="Add signups from a photo of the sheet" title="Signup sheet: add from a photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></button><button id="kjPlay" aria-label="Play or pause" title="Play / pause"></button><button id="kjRestart" aria-label="Restart song" title="Restart song (tap twice)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button><button id="kjSkip" aria-label="Skip song" title="Skip song (tap twice)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg></button><span id="kjArmMsg"></span></div></div><button id="kjOpts" aria-label="Options" title="Options"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
-<div id="kjInfo" class="st"><span id="kjConn" class="wait">○ Connecting to KaraFun…</span><span id="kjCtlSep"></span><span id="kjCtl"></span><span id="kjVx"></span><button id="kjMidiBtn" title="Check MIDI (VX5)">MIDI</button><button id="kjSwitch" title="Log out of this KaraFun code">Log out</button></div>
+<div id="kjInfo" class="st"><span id="kjConn" class="wait">○ Connecting to KaraFun…</span><span id="kjCtlSep"></span><span id="kjCtl"></span><span id="kjVx"></span><button id="kjMidiBtn" title="Check MIDI (Auto-Tune unit)">MIDI</button><button id="kjSwitch" title="Log out of this KaraFun code">Log out</button></div>
   <div id="kjWarnMsg"><b>⚠️ Experimental.</b> The controls change your real KaraFun queue. They need KJ mode to be an admin in KaraFun (tap the dot for its name).</div>
   <div id="kjUpd">New KJQV version ready. Reloading reconnects to KaraFun, so you'll need to make <b>KJQV KJ</b> an admin again. <button id="kjUpdGo">Update now</button></div>
   <div id="kjRole"><b>Participant mode only.</b> KaraFun won't let KJQV add, move or remove songs, or skip and pause. In KaraFun: <b>Remote Control → Participants</b> → make <b id="kjRoleName">KJQV KJ</b> an admin. This goes away by itself once it is.</div>
@@ -1125,7 +1126,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var CFG_KEY = "kqv.cfg";
   var cfg = {};
   try { cfg = JSON.parse(load(CFG_KEY) || "{}") || {}; } catch (e) { cfg = {}; }
-  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm"];
+  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune"];
   // A link with any look options replaces the saved look; a bare link (just code=) keeps it.
   // The preview never uses what this device saved.
   if (DEMO || OPTS.some(function (k) { return params.has(k); })) cfg = {};
@@ -2243,22 +2244,35 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return { slot: vx5Start + i + (minor ? 12 : 0), name: SHARPS[i] + (minor ? "m" : "") };
   }
   function vx5Show(t, bad) { var el = $("kjVx"); if (!el) return; el.textContent = t || ""; el.className = bad ? "bad" : t ? "ok" : ""; }
-  var VX5_RX = /vx5|headrush|auto-?tune/i, midiAcc = null;
+  // Auto-Tune units KJQV can drive (tune=): each one's name on the MIDI list, whether it takes bank select, how many
+  // presets it holds, and what to tell you. All of them work the same way: one saved preset per key, switched by MIDI.
+  var TUNE_DEVS = {
+    vx5: { name: "VX5", rx: /vx5|headrush|auto-?tune/i, bank: true, max: 999,
+      plug: "Plug the VX5 into this computer by USB and switch it on." },
+    ta1vp: { name: "TA-1VP", rx: /ta-?1vp|tascam/i, bank: false, max: 35,
+      plug: "Connect the TA-1VP's <b>MIDI IN</b> to a USB-MIDI cable plugged into this computer, then <b>tap the cable in this list</b>. On the TA-1VP: SETUP → MIDI Channel page → <b>MIDI Prog Change: ON</b>, channel OMNI." }
+  };
+  var TD = TUNE_DEVS[String(cfg.tune || "").toLowerCase().replace(/[^a-z0-9]/g, "")] || TUNE_DEVS.vx5;
+  var VX5_RX = TD.rx, midiAcc = null;
+  // Other gear (a TASCAM TA-1VP on a USB-MIDI cable shows up under the cable's name): tap it in the MIDI check list
+  var MIDI_PICK = "kqv.midiout";
+  function midiPicked() { try { return localStorage.getItem(MIDI_PICK) || ""; } catch (e) { return ""; } }
+  function midiIsOurs(o) { var p = midiPicked(); return p ? (o.name || "") === p : VX5_RX.test(o.name || ""); }
   function vx5Use(acc) {   // pick the VX5 from the MIDI devices, again whenever one is plugged in or out
     midiAcc = acc;
     function pick() {
       vx5Out = null;
-      acc.outputs.forEach(function (o) { if (!vx5Out && VX5_RX.test(o.name || "")) vx5Out = o; });
+      acc.outputs.forEach(function (o) { if (!vx5Out && midiIsOurs(o)) vx5Out = o; });
       vx5Sent = null;
-      if (vx5Start && !DEMO) { if (!vx5Out) vx5Show("VX5 not found: plug it in by USB", true); else { vx5Show("VX5 connected"); vx5Sync(); } }
+      if (vx5Start && !DEMO) { if (!vx5Out) vx5Show(TD.name + " not found: tap MIDI to check", true); else { vx5Show(TD.name + " connected (" + (vx5Out.name || "MIDI") + ")"); vx5Sync(); } }
       if (document.body.classList.contains("kjmidi")) midiDraw();
     }
     acc.onstatechange = pick; pick();
   }
   function vx5Connect() {
     if (!KJ || !vx5Start || DEMO) return;
-    if (!navigator.requestMIDIAccess) { vx5Show("VX5: needs Chrome or Edge on a computer", true); return; }
-    navigator.requestMIDIAccess({ sysex: false }).then(vx5Use, function () { vx5Show("VX5: MIDI was blocked (tap MIDI to fix)", true); });
+    if (!navigator.requestMIDIAccess) { vx5Show(TD.name + ": needs Chrome or Edge on a computer", true); return; }
+    navigator.requestMIDIAccess({ sysex: false }).then(vx5Use, function () { vx5Show(TD.name + ": MIDI was blocked (tap MIDI to fix)", true); });
   }
   // MIDI check: the browser only shows its permission pop-up after a tap, so this button asks for it
   // and lists what it can see.
@@ -2268,17 +2282,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function midiDraw() {
     var outs = [], ins = 0;
     midiAcc.outputs.forEach(function (o) { outs.push(o); }); midiAcc.inputs.forEach(function () { ins++; });
-    $("kjMidiList").innerHTML = outs.map(function (o) { var hit = VX5_RX.test(o.name || ""); return '<div' + (hit ? ' class="hit"' : "") + ">" + (hit ? "✓ " : "") + esc(o.name || "Unnamed device") + (o.manufacturer ? ' <span style="opacity:.6">· ' + esc(o.manufacturer) + "</span>" : "") + "</div>"; }).join("");
-    if (!outs.length) { midiSt("MIDI allowed, but no devices found", "wait"); midiHelp("Plug the VX5 in by USB and switch it on. It shows up here as soon as the computer sees it."); }
-    else if (vx5Out) { midiSt("MIDI allowed · VX5 found", "ok"); midiHelp(vx5Start ? "Each song's key loads its preset (" + vx5Start + "–" + (vx5Start + 24) + "). <b>Send test preset</b> loads the one for the song that's on now." : "To switch presets by key, turn on <b>KJ view: VX5 key presets</b> in Options."); }
-    else { midiSt("MIDI allowed · " + outs.length + " device" + (outs.length > 1 ? "s" : "") + ", but no VX5", "wait"); midiHelp("KJQV looks for a device named VX5, HeadRush or Auto-Tune. If yours is listed under another name, tell me what it says."); }
-    if (ins && !outs.length) midiHelp("Found " + ins + " MIDI input" + (ins > 1 ? "s" : "") + " but nothing KJQV can send to. Plug the VX5 in by USB and switch it on.");
+    $("kjMidiList").innerHTML = outs.map(function (o) { var hit = vx5Out === o; return '<div data-midi="' + esc(o.name || "") + '"' + (hit ? ' class="hit"' : "") + ' title="Tap to send presets here">' + (hit ? "✓ " : "") + esc(o.name || "Unnamed device") + (o.manufacturer ? ' <span style="opacity:.6">· ' + esc(o.manufacturer) + "</span>" : "") + "</div>"; }).join("");
+    if (!outs.length) { midiSt("MIDI allowed, but no devices found", "wait"); midiHelp(TD.plug + " It shows up here as soon as the computer sees it."); }
+    else if (vx5Out) { midiSt("MIDI allowed · sending to " + (vx5Out.name || TD.name), "ok"); midiHelp(vx5Start ? "Each song's key loads its preset (" + vx5Start + "–" + (vx5Start + 24) + "). <b>Send test preset</b> loads the one for the song that's on now." : "To switch presets by key, turn on <b>KJ view: VX5 key presets</b> in Options."); }
+    else { midiSt("MIDI allowed · " + outs.length + " device" + (outs.length > 1 ? "s" : "") + ", but no " + TD.name, "wait"); midiHelp(TD.plug + " If it's listed under another name (a USB-MIDI cable often is), <b>tap it in the list</b>."); }
+    if (ins && !outs.length) midiHelp("Found " + ins + " MIDI input" + (ins > 1 ? "s" : "") + " but nothing KJQV can send to. " + TD.plug);
     $("kjMidiAsk").textContent = "Check again";
     $("kjMidiTest").disabled = !(vx5Out && vx5Start && current && !isBreakItem(current));
   }
+  if ($("kjMidiList")) $("kjMidiList").addEventListener("click", function (e) {   // choose which MIDI device gets the presets
+    var d = e.target.closest && e.target.closest("[data-midi]"); if (!d || !midiAcc) return;
+    var n = d.getAttribute("data-midi"); try { if (VX5_RX.test(n)) localStorage.removeItem(MIDI_PICK); else localStorage.setItem(MIDI_PICK, n); } catch (x) {}
+    vx5Use(midiAcc);
+  });
   function midiCheck(ask) {
     $("kjMidiList").innerHTML = ""; $("kjMidiTest").disabled = true; $("kjMidiAsk").textContent = "Ask for permission";
-    if (!navigator.requestMIDIAccess) { midiSt("This browser can't use MIDI", "bad"); midiHelp("Use <b>Chrome</b> or <b>Edge</b> on a computer with the VX5 plugged in. Browsers on iPhone and iPad can't talk to MIDI gear."); $("kjMidiAsk").disabled = true; return; }
+    if (!navigator.requestMIDIAccess) { midiSt("This browser can't use MIDI", "bad"); midiHelp("Use <b>Chrome</b> or <b>Edge</b> on a computer with the " + TD.name + " connected. Browsers on iPhone and iPad can't talk to MIDI gear."); $("kjMidiAsk").disabled = true; return; }
     $("kjMidiAsk").disabled = false;
     var go = function () {
       midiSt("Asking for MIDI permission… look for a pop-up near the address bar", "wait"); midiHelp("");
@@ -2307,14 +2326,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!cur || isBreakItem(cur)) return;
     var k = songKey(cur), p = optsOf(cur, true).pitch;
     var want = vx5Slot(k ? transpose(k, p) || k : ""), id = cur.id + ":" + want.slot;
-    if (DEMO) { vx5Show("VX5: preset " + want.slot + " (" + want.name + ")"); return; }
+    if (DEMO) { vx5Show(TD.name + ": preset " + want.slot + " (" + want.name + ")"); return; }
     if (!vx5Out || vx5Sent === id) return;
+    if (want.slot > TD.max) { vx5Show(TD.name + " only has " + TD.max + " presets: pick a lower range in Options", true); return; }
     var n = want.slot - 1, bank = n >= 128 ? 1 : 0;
     try {
-      vx5Out.send([0xB0, 32, bank]);           // bank select (CC32)
+      if (TD.bank) vx5Out.send([0xB0, 32, bank]);   // bank select (CC32), for units that have more than 128 presets
       vx5Out.send([0xC0, n - bank * 128]);    // program change = preset
-      vx5Sent = id; vx5Show("VX5: preset " + want.slot + " (" + want.name + ")");
-    } catch (e) { vx5Show("VX5: couldn't send", true); }
+      vx5Sent = id; vx5Show(TD.name + ": preset " + want.slot + " (" + want.name + ")");
+    } catch (e) { vx5Show(TD.name + ": couldn't send", true); }
   }
   if (KJ) setTimeout(vx5Connect, 500);
   function kjFavDraw() {
@@ -4572,7 +4592,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["drip", "Blood drips (goth)", [["", "Off"], ["on", "On"]]],
     ["kjcontrols", "KJ view: play, skip and restart", [["", "Off"], ["on", "On (experimental)"]]],
     ["keys", "KJ view: show keys as", [["", "Default (# + b)"], ["sharp", "Sharps only (#)"], ["flat", "Flats only (b)"]]],
-    ["vx5", "KJ view: VX5 key presets (laptop + USB)", [["", "Off"], ["100", "Presets 100–124"], ["1", "Presets 1–25"]]],
+    ["tune", "KJ view: Auto-Tune unit", [["", "HeadRush VX5"], ["ta1vp", "TASCAM TA-1VP"]]],
+    ["vx5", "KJ view: Auto-Tune key presets (laptop + MIDI)", [["", "Off"], ["100", "Presets 100–124 (VX5)"], ["1", "Presets 1–25"], ["11", "Presets 11–35 (TA-1VP)"]]],
     ["photoscan", "KJ view: signup sheet", [["", "Paste from Live Text (free)"], ["on", "Photo read by Claude (your API key)"], ["off", "Off"]]],
     ["bpm", "KJ view: BPM next to the key", [["", "Off"], ["on", "On"]]],
     ["kjrows", "KJ view: queue size", [["", "Compact (about 10 on screen)"], ["tiny", "Tiny (about 15, one line each)"], ["roomy", "Roomy (bigger text)"]]],
