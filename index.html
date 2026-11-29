@@ -2137,7 +2137,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function kjATCarry() {
     if (!kjATPending) return;
     queue.forEach(function (it) {
-      if (kjATPending && songIdOf(it) === kjATPending.sid && nameKey(info(it).singer) === kjATPending.name) { kjAT[it.id] = 1; kjATPending = null; saveAT(); }
+      if (kjATPending && String(songIdOf(it)) === String(kjATPending.sid) && nameKey(info(it).singer) === kjATPending.name) { kjAT[it.id] = 1; kjATPending = null; saveAT(); }
     });
   }
   function saveAT() {   // keep only flags for songs still in the queue
@@ -2967,7 +2967,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       "\n\nThe KJ typed: \"" + t + "\"\nReply with only JSON: {\"actions\":[...]} using these, by id: " +
       '{"do":"move","id":"…","to":N} (N = new spot, 1 = next up), {"do":"remove","id":"…"}, {"do":"skip"}, {"do":"pause"}, {"do":"play"}, {"do":"restart"}, ' +
       '{"do":"opts","id":"…","pitch":-6..6} (key steps from original), {"do":"opts","id":"…","tempo":-50..50}, ' +
-      '{"do":"add","singer":"…","title":"…","artist":"…","where":"last"|"next"|N} (a new signup; keep duet names together like "Bowser & Tony"; artist "" if not given). If it\'s unclear or impossible, reply {"actions":[],"say":"why"}.';
+      '{"do":"add","singer":"…","title":"…","artist":"…","where":"last"|"next"|N,"at":true|false} (a new signup; at = they want autotune; keep duet names together like "Bowser & Tony"; artist "" if not given). If it\'s unclear or impossible, reply {"actions":[],"say":"why"}.';
     return fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": scanKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
@@ -2982,7 +2982,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (x.do === "move" && it) return { do: "move", id: it.id, to: (x.to || 1) - 1, text: "Move " + who(it) + " to #" + (x.to || 1) };
         if (x.do === "remove" && it) return { do: "remove", id: it.id, text: "Remove " + who(it) };
         if (x.do === "opts" && it) return { do: "opts", id: it.id, pitch: x.pitch, tempo: x.tempo, text: who(it) + ": " + (x.pitch !== undefined ? "key " + (x.pitch ? signed(x.pitch) : "original") : "tempo " + (x.tempo ? signed(x.tempo) + "%" : "normal")) };
-        if (x.do === "add" && x.singer && x.title) return { do: "add", find: true, singer: tidyName(x.singer), title: String(x.title), artist: String(x.artist || ""), where: x.where === "next" ? "next" : +x.where > 0 ? +x.where : "last" };
+        if (x.do === "add" && x.singer && x.title) return { do: "add", find: true, singer: tidyName(x.singer), title: String(x.title), artist: String(x.artist || ""), where: x.where === "next" ? "next" : +x.where > 0 ? +x.where : "last", at: !!x.at };
         if (/^(skip|pause|play|restart)$/.test(x.do)) return { do: x.do, text: x.do.charAt(0).toUpperCase() + x.do.slice(1) + " " + who(current) };
         return null;
       }).filter(Boolean);
@@ -3006,7 +3006,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var m = t.match(/^(?:add|sign up|signup|put up|put)\s+(.+?)\s+(?:singing|doing|to sing|sings|with|for|on)\s+(.+)$/i) ||
       t.match(/^(?:let |have )?(.+?)\s+(?:wants? to sing|wants? to do|wanna sing|wanna do|would like to sing|would like|wants?|(?:is|are) gonna (?:sing|do)|(?:is|are) going to (?:sing|do)|will sing|(?:is|are) singing|(?:is|are) doing|sings?|requested|requests?)\s+(.+)$/i);
     if (!m) return null;
-    var song = m[2], where = "last", w;
+    var song = m[2], where = "last", w, at = false;
+    // "with autotune", "w/ AT", "+ auto-tune", "autotune on": flag the new signup for autotune
+    // (a bare "at" is a spot, "at 2", so the short form only counts in capitals after with / w/ / +)
+    var ATX = /\s*(?:,\s*)?(?:(?:with|w\/|and|plus|\+)\s+)?auto[\s-]?tune(?:\s+on)?\s*/i, ATS = /\s*(?:with|w\/|\+)\s*AT\b\s*/;
+    [ATX, ATS].forEach(function (rx) { if (rx.test(song)) { at = true; song = song.replace(rx, " ").replace(/\s+/g, " ").trim(); } });
     if (/^(?:up )?(?:nex|next|first|last)$/i.test(song.trim())) return null;   // "Mike wants to sing next" is a move, not a song
     if ((w = song.match(/\s+(?:up nex|up next|nex|next|first|to the top|at the top)$/i))) { where = "next"; song = song.slice(0, w.index); }
     else if ((w = song.match(/\s+(?:last|at the end|to the end|at the bottom)$/i))) { song = song.slice(0, w.index); }
@@ -3014,12 +3018,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var by = song.match(/^(.+?)\s+by\s+(.+)$/i), title = by ? by[1] : song, artist = by ? by[2].replace(/^the\s+/i, "") : "";
     title = title.replace(/^["“']|["”']$/g, "").trim(); if (!title) return null;
     var singer = tidyName(m[1].replace(/\s+and\s+/gi, " & ").replace(/\b\w/g, function (c) { return c.toUpperCase(); }));
-    return { do: "add", singer: singer, title: title, artist: artist, where: where };
+    return { do: "add", singer: singer, title: title, artist: artist, where: where, at: at };
   }
   function kjAddPick(a, i) {
     var m = a.alts[i]; a.pick = i; a.songId = m.songId; a.mt = m;
     var rest = kjRest().length, wh = a.where === "next" ? "next" : a.where === "last" ? "at the end (#" + (rest + 1) + ")" : "at #" + Math.min(a.where, rest + 1);
-    a.text = "Add " + a.singer + " · " + (m.fav ? "★ " : "") + m.title + (m.artist ? " - " + m.artist : "") + (m.comm ? " (community)" : "") + ", " + wh;
+    a.text = "Add " + a.singer + " · " + (m.fav ? "★ " : "") + m.title + (m.artist ? " - " + m.artist : "") + (m.comm ? " (community)" : "") + ", " + wh + (a.at ? " + AUTOTUNE" : "");
   }
   function kjAdd(a) {
     var m = a.mt, ty = m.type || 1; if (ty === 1) { if (m.key) keyCache[m.songId] = m.key; if (m.duration) durCache[m.songId] = m.duration; }
@@ -3030,10 +3034,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (DEMO) {
       var it = { id: "add" + Date.now(), song: { id: { type: ty, id: m.songId }, title: m.title, artist: m.artist, options: { singer: a.singer } } };
       if (idx < 0) queue.push(it); else queue.splice(off + idx, 0, it);
+      if (a.at) { kjAT[it.id] = 1; saveAT(); }
       kjLog(txt, undefined, keys); render(); return;
     }
     var req = { song: { type: ty, id: m.songId }, options: { singer: a.singer } };   // type 2 = a community track
     if (idx >= 0) req.position = off + idx;
+    if (a.at) kjATPending = { sid: m.songId, name: nameKey(a.singer) };
     kjLog(txt, kjSend("remote.AddToQueueRequest", req, "adding " + a.singer), keys);
   }
   // The color of an action, matching the rest of KJ mode: up/next green, down/last/remove red,
