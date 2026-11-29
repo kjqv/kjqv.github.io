@@ -717,6 +717,7 @@
   #kjPage .cnt { display: inline-block; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px; border-radius: 10px; vertical-align: 3px;
     font-size: 12px; line-height: 20px; text-align: center; font-weight: 800; letter-spacing: 0; text-transform: none; color: #fff; background: rgba(255,255,255,.14); }
   #kjPage .pips { display: inline-flex; gap: 3px; margin-left: 5px; vertical-align: 2px; font-size: 11px; font-weight: 800; align-items: center; }
+  #kjPage .dsep { display: inline-block; width: 1.5px; height: .8em; margin: 0 .45em; vertical-align: -.05em; background: currentColor; opacity: .35; border-radius: 1px; }
   #kjPage .pips em { font-style: normal; font-size: 10px; font-weight: 800; line-height: 1; padding: 1px 5px; border: 1.5px solid currentColor; border-radius: 8px; }
   #kjPage .pips i { display: block; width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid currentColor; background: none; }   /* dots, so two of them never look like a pause sign */
   #kjPage .r.ban .cnt { text-decoration: none; }
@@ -3473,7 +3474,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var ks = personKeys(name), k = nameKey(name);
     return kjNight.filter(function (x) { return ks.length === 1 ? personKeys(x.name).indexOf(ks[0]) >= 0 : nameKey(tidyName(x.name)) === nameKey(tidyName(name)); }).length;
   }
-  function nameTagged(n) { var p = people(n); return p.length < 2 ? esc(n) + sungTag(n) : p.map(function (x) { return esc(x) + sungTag(x); }).join(" &amp; "); }
+  function nameTagged(n) { var p = people(n); return p.length < 2 ? esc(n) + sungTag(n) : p.map(function (x) { return esc(x) + sungTag(x); }).join(DUET_SEP); }
+  // Duets in KJ view: a thin divider between the names instead of "&"
+  var DUET_SEP = '<span class="dsep" aria-label="and"></span>';
+  function duetName(n) { var p = people(n); return p.length < 2 ? esc(n) : p.map(esc).join(DUET_SEP); }
   // Songs sung tonight, as a little number next to the name (orange at 3+)
   // Green at 1 song, yellow around 6, red at 11+
   function cntHue(n) { return Math.max(0, 120 - (n - 1) * 12); }
@@ -3557,7 +3561,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (cur) {
       var c = info(cur);
-      $("kjNow").innerHTML = '<div class="now" id="kjNowCard"><div class="top"><div class="who">' + (isBreakItem(cur) ? esc(c.singer || "Break") : esc(c.singer || "No name") + '<span class="wave kjwave' + (playerState === 4 ? "" : " still") + '"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>') +
+      $("kjNow").innerHTML = '<div class="now" id="kjNowCard"><div class="top"><div class="who">' + (isBreakItem(cur) ? esc(c.singer || "Break") : (c.singer ? duetName(c.singer) : "No name") + '<span class="wave kjwave' + (playerState === 4 ? "" : " still") + '"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>') +
         '</div><span id="kjLeft"></span></div><div class="what"><span class="st">' + songHTML(c.title, c.artist) + '</span>' +
         (isBreakItem(cur) ? "" : kjBadges(cur, true, true)) + '</div>' + (isBreakItem(cur) ? "" : kjBadges(cur, true)) + '<div class="kbar"><i id="kjBar"></i></div></div>';
       $("kjNowCard").setAttribute("data-edit", isBreakItem(cur) ? "" : String(cur.id));
