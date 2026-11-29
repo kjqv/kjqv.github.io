@@ -101,6 +101,12 @@ Open your usual link on your phone with `&kj=on` added (or `&kj=on&kjcontrols=on
 - **Remove** them: swipe a signup left (like an iPhone list) and tap the red **Remove**, then **Remove?** to confirm. Or tap it and use **Remove** on the edit screen.
 - Set their **lead and backing vocal** levels. Tap the lock to keep them for the night; they're set again each time their song starts.
 
+**Logging out of a code** (home and the bar, say): tap the connection dot, then **Log out** (next to the name it joined as). KJQV forgets that code and asks for a new 6-digit one. KJ mode reconnects, and the address changes to the new code, so a home-screen icon or bookmark you open from that page afterwards uses it. Each code keeps its own History, Action log, songbook, favorites and singer settings on your phone, so the bar's night doesn't mix with home.
+
+**Songbook and favorites:** KJ mode remembers every song each singer signs up for or sings (all nights, on your phone), and you can star one on the edit screen (**☆ Chris's favorite**). Then ⚡ *Chris wants to sing Many Men next* picks Chris's own song first, even a **community** track, which KaraFun doesn't let remotes search for. Community tracks anyone has sung here can be re-added the same way; KaraFun's catalog results show up as other choices.
+
+**BPM** (off by default: Options → *KJ view: BPM next to the key*, or `bpm=on`): each song's tempo in beats per minute, just left of its key. KaraFun doesn't share BPM, so KJ mode looks each song up by title and artist on Deezer's free public music API and remembers it on your phone; a tempo change in KaraFun adjusts the number (orange slower, pink faster). Songs Deezer doesn't know show no BPM.
+
 **Signups from the sheet** (Options → *KJ view: signup sheet*). Tap the signup-sheet (clipboard) button at the top. By default it's free and needs no key: in **Photos**, press and hold on the sheet's writing, tap **Copy All** (iPhone Live Text), paste it into KJQV (one signup per line works best: *Name – Song – Artist*) and tap **Find the songs**. Live Text can't see cross-outs, so untick anyone who's done. Or set the option to **Photo read by Claude**: take a photo of your paper signup sheet (or pick one you already took), and Claude reads each singer, song and artist (and the cross-outs), finds the songs in KaraFun, and shows you the list to check. When a song isn't an exact match it shows a % guess (*Dead or Alive · Bon Jovi* → *Wanted Dead or Alive*, 96%): a clear best guess (80%+) is picked for you in yellow, anything less waits for you to choose from KaraFun's closest songs or search. Lines crossed off on the left, already in the queue, or already sung tonight (History) are skipped and folded away, and new signups show 5 at a time. Untick anything you don't want and tap **Add**. Lines that don't get added (not in KaraFun, or left unticked) go on a **Not added from photos** list under History for the night, and anything KaraFun doesn't have gets a **▶ YouTube karaoke** search link, and they join the end of the queue in sheet order. Reading handwriting uses Claude with **your own Anthropic API key** (about a cent per photo, billed to you). KJ mode asks for it the first time (or tap the 🔑 next to ⚠️ to add, change or forget it; it turns green once one is saved), keeps it only on that phone, never puts it in a link, and only ever sends it to Anthropic, so sharing your KJQV link never shares your key. The demo shows the whole flow with a made-up sheet and no key.
 
 **Rearrange the queue:** with the controls on, press and hold a signup to pick it up, drag it to its new spot, and KJ mode asks *Move Rachel · September from #1 to #4?* Tap **Move** (or **Cancel**). Only that signup moves, and nothing changes in KaraFun until you confirm.
@@ -116,17 +122,21 @@ Open your usual link on your phone with `&kj=on` added (or `&kj=on&kjcontrols=on
 **Photos on the KaraFun screen: not possible.** KaraFun only accepts photos sent from its own web remote page (guests tap 📷 there), and KaraFun decides how big they show and for how long. It won't take them from other sites like KJQV, so KJ mode can't send photos to the screen. (The signup-sheet photo above is only read for names; it never goes on screen.)
 
 <details>
-<summary><b>HeadRush VX5 key presets <i>(experimental, off by default)</i></b></summary>
+<summary><b>HeadRush VX5 key presets <i>(tested live at the bar: works great)</i></b></summary>
 
 The VX5 can't be told a key over USB, but since firmware 1.3 a computer can switch its presets. So save one preset per key, and KJ mode loads the right one when each song starts, or when you change the key of the song that's on. With `vx5=100` (Options → *KJ view: VX5 key presets*), the presets are:
 
-| Presets | Key |
-|---|---|
-| 100–111 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B (major) |
-| 112–123 | Cm, C#m, Dm, D#m, Em, Fm, F#m, Gm, G#m, Am, A#m, Bm (minor) |
-| 124 | Chromatic (for songs KaraFun has no key for) |
+| Presets | Key (as the VX5 names it) | Scale |
+|---|---|---|
+| 100–111 | C, C#/Db, D, D#/Eb, E, F, F#/Gb, G, G#/Ab, A, A#/Bb, B | Major |
+| 112–123 | the same 12, in the same order | Minor |
+| 124 | (any) | Chromatic, for songs KaraFun has no key for |
 
-`vx5=1` uses presets 1–25 instead. Make one preset that sounds right, copy it to each slot with the VX5's copy feature, and change only the key on each copy. Set *KJ view: show keys as* to *Sharps only* so KJ mode matches the VX5's screen. This needs KJ mode open in **Chrome or Edge on a computer** with the VX5 plugged into it by USB (browsers on iPhone and iPad can't talk to MIDI gear); the browser asks once to allow MIDI. The connection dot's details show *VX5: preset 116 (Em)*, or what's wrong.
+`vx5=1` uses presets 1–25 instead.
+
+**Setting up the presets on the VX5:** for each slot, load it, press **Key** and set the note and scale, make sure **AutoTune** is on (it's saved with each preset), then hold the Preset/Edit knob and choose **Save**. Empty slots work fine as a starting point. Keep Speed, Humanize and Range the same on every slot; leave the VX5's **FX** off if your board does the effects. Renaming each preset to its key (*C*, *F#m*…) lets you check the pedal at a glance.
+
+**Running it:** open KJ mode on the laptop the VX5 is plugged into by USB, in **Chrome or Edge** (browsers on iPhone and iPad can't talk to MIDI gear), for example `?code=YOURCODE&kj=on&keys=sharp&vx5=100`. Leave the controls off there so your phone stays the remote. Allow MIDI when the browser asks. The connection dot's details show *VX5: preset 117 (Fm)*, or what's wrong. KJQV only sends a preset number on MIDI channel 1, so the pedal shows keys its own way (*F#/Gb*) whatever KJQV's sharps/flats setting is.
 
 </details>
 
