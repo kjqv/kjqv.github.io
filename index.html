@@ -2966,7 +2966,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var prompt = "You control a karaoke queue for the KJ. Now singing: " + (current ? who(current) : "nobody") + ".\nUp next, in order:\n" + (list || "(empty)") +
       "\n\nThe KJ typed: \"" + t + "\"\nReply with only JSON: {\"actions\":[...]} using these, by id: " +
       '{"do":"move","id":"…","to":N} (N = new spot, 1 = next up), {"do":"remove","id":"…"}, {"do":"skip"}, {"do":"pause"}, {"do":"play"}, {"do":"restart"}, ' +
-      '{"do":"opts","id":"…","pitch":-6..6} (key steps from original), {"do":"opts","id":"…","tempo":-50..50}. If it\'s unclear or impossible, reply {"actions":[],"say":"why"}.';
+      '{"do":"opts","id":"…","pitch":-6..6} (key steps from original), {"do":"opts","id":"…","tempo":-50..50}, ' +
+      '{"do":"add","singer":"…","title":"…","artist":"…","where":"last"|"next"|N} (a new signup; keep duet names together like "Bowser & Tony"; artist "" if not given). If it\'s unclear or impossible, reply {"actions":[],"say":"why"}.';
     return fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": scanKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
@@ -2981,6 +2982,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (x.do === "move" && it) return { do: "move", id: it.id, to: (x.to || 1) - 1, text: "Move " + who(it) + " to #" + (x.to || 1) };
         if (x.do === "remove" && it) return { do: "remove", id: it.id, text: "Remove " + who(it) };
         if (x.do === "opts" && it) return { do: "opts", id: it.id, pitch: x.pitch, tempo: x.tempo, text: who(it) + ": " + (x.pitch !== undefined ? "key " + (x.pitch ? signed(x.pitch) : "original") : "tempo " + (x.tempo ? signed(x.tempo) + "%" : "normal")) };
+        if (x.do === "add" && x.singer && x.title) return { do: "add", find: true, singer: tidyName(x.singer), title: String(x.title), artist: String(x.artist || ""), where: x.where === "next" ? "next" : +x.where > 0 ? +x.where : "last" };
         if (/^(skip|pause|play|restart)$/.test(x.do)) return { do: x.do, text: x.do.charAt(0).toUpperCase() + x.do.slice(1) + " " + who(current) };
         return null;
       }).filter(Boolean);
@@ -3002,7 +3004,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function kjParseAdd(t) {
     t = String(t || "").trim().replace(/[.!?]+$/, "");
     var m = t.match(/^(?:add|sign up|signup|put up|put)\s+(.+?)\s+(?:singing|doing|to sing|sings|with|for|on)\s+(.+)$/i) ||
-      t.match(/^(?:let |have )?(.+?)\s+(?:wants to sing|wants to do|would like to sing|would like|wants|is gonna sing|is going to sing|will sing|is singing|is doing|sings|requested|requests)\s+(.+)$/i);
+      t.match(/^(?:let |have )?(.+?)\s+(?:wants? to sing|wants? to do|wanna sing|wanna do|would like to sing|would like|wants?|(?:is|are) gonna (?:sing|do)|(?:is|are) going to (?:sing|do)|will sing|(?:is|are) singing|(?:is|are) doing|sings?|requested|requests?)\s+(.+)$/i);
     if (!m) return null;
     var song = m[2], where = "last", w;
     if (/^(?:up )?(?:nex|next|first|last)$/i.test(song.trim())) return null;   // "Mike wants to sing next" is a move, not a song
@@ -3011,7 +3013,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if ((w = song.match(/\s+(?:at|to|in)\s+(?:#|number |spot |position )?(\d+)(?:st|nd|rd|th)?$/i))) { where = Math.max(1, +w[1]); song = song.slice(0, w.index); }
     var by = song.match(/^(.+?)\s+by\s+(.+)$/i), title = by ? by[1] : song, artist = by ? by[2].replace(/^the\s+/i, "") : "";
     title = title.replace(/^["“']|["”']$/g, "").trim(); if (!title) return null;
-    var singer = tidyName(m[1].replace(/\b\w/g, function (c) { return c.toUpperCase(); }));
+    var singer = tidyName(m[1].replace(/\s+and\s+/gi, " & ").replace(/\b\w/g, function (c) { return c.toUpperCase(); }));
     return { do: "add", singer: singer, title: title, artist: artist, where: where };
   }
   function kjAddPick(a, i) {
@@ -3030,7 +3032,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (idx < 0) queue.push(it); else queue.splice(off + idx, 0, it);
       kjLog(txt, undefined, keys); render(); return;
     }
-    var req = { song: { type: ty, id: m.songId }, options: { singer: a.singer } };   // type 2 = a community track if (idx >= 0) req.position = off + idx;
+    var req = { song: { type: ty, id: m.songId }, options: { singer: a.singer } };   // type 2 = a community track
+    if (idx >= 0) req.position = off + idx;
     kjLog(txt, kjSend("remote.AddToQueueRequest", req, "adding " + a.singer), keys);
   }
   // The color of an action, matching the rest of KJ mode: up/next green, down/last/remove red,
@@ -3048,6 +3051,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return N;
   }
   function kjCmdShow(html) { $("kjCmdOut").innerHTML = html; }
+  // "add Ember singing Goodbye Earl by the Chicks next": find it in KaraFun's catalog first, then show the usual Do it check
+  function kjAddFind(add, show) {
+    kjCmdShow('<div class="cp">Looking up “' + esc(add.title) + "” in KaraFun…</div>");
+    var row = { title: add.title, artist: add.artist };
+    // no "by": if the words together find nothing, try the last few words as the artist ("goodbye earl the chicks")
+    var tryFind = function (k) {
+      return scanFind(row).then(function () {
+        var wd = add.title.split(/\s+/);
+        if ((row.matches || []).length || add.artist || k >= Math.min(4, wd.length - 1)) return;
+        row = { title: wd.slice(0, wd.length - k - 1).join(" "), artist: wd.slice(wd.length - k - 1).join(" ").replace(/^the\s+/i, "") };
+        return tryFind(k + 1);
+      });
+    };
+    tryFind(0).then(function () {
+      var ms = (row.matches || []).map(function (m) { return [add.artist ? scanScore(row, m) : Math.max(scanScore(row, m), wordsIn(scanNorm(row.title), scanNorm(m.title + " " + m.artist))), m]; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (a) { return a[1]; }).slice(0, 4);
+      var hits = bookFind(add.singer, { title: add.title, artist: add.artist }).slice(0, 3), mine = hits.map(function (h) { return h.m; });
+      ms = ms.filter(function (m) { return !mine.some(function (b) { return (b.type || 1) === 1 && String(b.songId) === String(m.songId); }); });
+      // their own song (or a community track) that fits well comes first; otherwise KaraFun's best match
+      ms = hits.length && (hits[0].score >= .75 || !ms.length) ? mine.concat(ms) : ms.concat(mine);
+      if (!ms.length) { kjCmdShow('<div class="err">KaraFun has nothing for “' + esc(add.title + (add.artist ? " by " + add.artist : "")) + "”. Check the spelling, or try just the title.</div>"); return; }
+      add.alts = ms; kjAddPick(add, 0); show([add]);
+    });
+  }
   function kjCmdRun() {
     var t = $("kjCmdIn").value.trim(); if (!t) { kjCmdShow(""); return; }
     var show = kjCmdShowPlan = function (p) {
@@ -3062,35 +3088,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="cb"><button data-c="no">Cancel</button><button class="go" data-c="yes">Do it</button></div></div>');
     };
     var add = kjParseAdd(t);
-    if (add) {   // "add Ember singing Goodbye Earl by the Chicks next": find it in KaraFun's catalog first
-      kjCmdShow('<div class="cp">Looking up “' + esc(add.title) + "” in KaraFun…</div>");
-      var row = { title: add.title, artist: add.artist };
-      // no "by": if the words together find nothing, try the last few words as the artist ("goodbye earl the chicks")
-      var tryFind = function (k) {
-        return scanFind(row).then(function () {
-          var wd = add.title.split(/\s+/);
-          if ((row.matches || []).length || add.artist || k >= Math.min(4, wd.length - 1)) return;
-          row = { title: wd.slice(0, wd.length - k - 1).join(" "), artist: wd.slice(wd.length - k - 1).join(" ").replace(/^the\s+/i, "") };
-          return tryFind(k + 1);
-        });
-      };
-      tryFind(0).then(function () {
-        var ms = (row.matches || []).map(function (m) { return [add.artist ? scanScore(row, m) : Math.max(scanScore(row, m), wordsIn(scanNorm(row.title), scanNorm(m.title + " " + m.artist))), m]; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (a) { return a[1]; }).slice(0, 4);
-        var hits = bookFind(add.singer, { title: add.title, artist: add.artist }).slice(0, 3), mine = hits.map(function (h) { return h.m; });
-        ms = ms.filter(function (m) { return !mine.some(function (b) { return (b.type || 1) === 1 && String(b.songId) === String(m.songId); }); });
-        // their own song (or a community track) that fits well comes first; otherwise KaraFun's best match
-        ms = hits.length && (hits[0].score >= .75 || !ms.length) ? mine.concat(ms) : ms.concat(mine);
-        if (!ms.length) { kjCmdShow('<div class="err">KaraFun has nothing for “' + esc(add.title + (add.artist ? " by " + add.artist : "")) + "”. Check the spelling, or try just the title.</div>"); return; }
-        add.alts = ms; kjAddPick(add, 0); show([add]);
-      });
-      return;
-    }
+    if (add) { kjAddFind(add, show); return; }
     var plan = kjParse(t);
     if (plan) { show(plan); return; }
     if (!scanKey() || DEMO) { kjCmdShow('<div class="err">Didn\'t catch that' + (/next|move|remove|key|tempo|skip/.test(t.toLowerCase()) ? " (no signup by that name?)" : "") +
       ". Try: make Ember next · Ember to 3 · remove Ember · skip · Ember key down 2 · add Ember singing Goodbye Earl next</div>"); return; }
     kjCmdShow('<div class="cp">Asking Claude…</div>');
-    kjAskClaude(t).then(show, function (e) { kjCmdShow('<div class="err">' + esc(e.message || String(e)) + "</div>"); });
+    kjAskClaude(t).then(function (p) { var f = p.filter(function (a) { return a.find; })[0]; if (f) kjAddFind(f, show); else show(p); }, function (e) { kjCmdShow('<div class="err">' + esc(e.message || String(e)) + "</div>"); });
   }
   function kjCmdDo() {
     var p = kjCmdPlan; kjCmdPlan = null; if (!p) return;
