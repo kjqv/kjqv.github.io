@@ -280,6 +280,9 @@
   body.nomic #nowBar .labelmic, body.nomic #hero .labelmic { display: none !important; }   /* mic=off */
   /* Animated equalizer bars: transform-only animation, light on the Fire Stick */
   .wave { flex: none; display: flex; align-items: center; gap: .45vh; height: 4.4vh; }
+  #kjPage .kjwave { display: inline-flex; height: .8em; gap: 2px; margin-left: 10px; vertical-align: middle; position: relative; top: -2px; }
+  #kjPage .kjwave i { width: 3px; border-radius: 2px; background: #4dff95; }
+  #kjPage .kjwave.still i { animation-play-state: paused; opacity: .5; }   /* paused or not started */
   .wave i { display: block; width: .75vh; height: 100%; border-radius: 1vh; background: rgb(var(--now));
     transform-origin: center; animation: eq 1s ease-in-out infinite; }
   .wave i:nth-child(2) { animation-delay: -.2s; } .wave i:nth-child(3) { animation-delay: -.5s; }
@@ -357,10 +360,10 @@
   @media (max-width: 370px) { #kjPage .t { font-size: 16px; } }
   #kjPage .t .sep { opacity: .35; font-weight: 400; margin: 0 2px; }
   /* ⚠️ and the connection dot: two small outlined chips, like the key badges */
-  #kjPage header #kjWarn, #kjPage header #kjDot, #kjPage header #kjCmdBtn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  #kjPage header #kjWarn, #kjPage header #kjDot, #kjPage header #kjCmdBtn, #kjPage header #kjKeyBtn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
     height: 24px; min-width: 24px; padding: 0 4px; margin-left: 5px; vertical-align: middle; position: relative; top: -2px; cursor: pointer;
     border: 1px solid rgba(255,255,255,.22); border-radius: 7px; background: rgba(255,255,255,.06); font-size: 13px; line-height: 1; }
-  #kjPage header #kjDot, #kjPage header #kjCmdBtn { margin-left: 4px; }
+  #kjPage header #kjDot, #kjPage header #kjCmdBtn, #kjPage header #kjKeyBtn { margin-left: 4px; }
   #kjWarnMsg { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45;
     background: rgba(255,207,90,.1); border: 1px solid rgba(255,207,90,.4); color: rgba(255,255,255,.85); }
   #kjWarnMsg b { color: #ffcf5a; } body.kjwarn #kjWarnMsg { display: block; }
@@ -504,12 +507,15 @@
     padding: 10px; border-radius: 14px; background: #17142e; border: 1px solid rgba(77,255,149,.35); box-shadow: 0 14px 44px rgba(0,0,0,.65);
     max-height: 70vh; overflow: auto; }   /* a popup under the ⚡, over the page (nothing gets pushed down) */
   body.kjctl.kjcmd #kjCmd { display: block; }
-  #kjPage header #kjCmdBtn { display: none; }
+  #kjPage header #kjCmdBtn, #kjPage header #kjKeyBtn { display: none; }
+  #kjPage header #kjKeyBtn { color: rgba(255,255,255,.8); }
+  #kjPage header #kjKeyBtn.has { color: #4dff95; }   /* green once a key is saved */
+  body.kjctl.kjhaskey #kjPage header #kjKeyBtn { display: inline-flex; }
   body.kjctl #kjPage header #kjCmdBtn { display: inline-flex; }
   #kjPage header #kjCmdBtn { color: #fff; }
   body.kjcmd #kjPage header #kjCmdBtn { background: rgba(57,217,122,.2); border-color: #4dff95; color: #4dff95; }
   #kjCmd .cmdrow { display: flex; gap: 6px; }
-  #kjCmdIn { flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 8px 11px; font-size: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18);
+  #kjCmdIn { flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 8px 11px; font-size: 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18);
     background: rgba(255,255,255,.05); color: #fff; }
   #kjCmdIn:focus { outline: none; border-color: #4dff95; }
   /* tap chips: a name, then what to do with them (no typing needed) */
@@ -524,6 +530,9 @@
   #kjCmdOut:has(.plan) { padding: 0; border: 0; background: none; }
   #kjCmdOut .plan { --t: 77,255,149; padding: 8px 10px; border-radius: 10px; background: rgba(var(--t),.08); border: 1px solid rgba(var(--t),.45); }
   #kjCmdOut .plan .go { background: rgba(var(--t),.3) !important; border-color: rgb(var(--t)) !important; }
+  #kjCmdOut .alts { margin-top: 6px; font-size: 11px; color: rgba(255,255,255,.55); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  #kjCmdOut .alts button { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 10px; }
+  #kjCmdOut .alts .art { opacity: .6; font-weight: 400; }
   #kjCmdOut .cb { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
   #kjCmdOut button { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; }
   #kjCmdOut button.go { background: #2a8f5a; border-color: #39d97a; }
@@ -532,6 +541,7 @@
   body.kjctl.kjphoto #kjCtrls .btns #kjScanBtn { display: flex; }
   #kjScan { display: none; position: fixed; inset: 0; z-index: 60; overflow-y: auto; padding: 18px 14px 30px; background: #0b0920; }
   body.kjscan #kjScan { display: block; }
+  body.kjkeyonly #kjScanAdd { display: none; }
   #kjScan .sh { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: 10px; }
   #kjScan p { font-size: 13px; line-height: 1.45; opacity: .8; margin: 0 0 10px; }
   #kjScanKey { display: none; } body.kjscankey #kjScanKey { display: block; }
@@ -541,6 +551,13 @@
   #kjScan .acts .go { background: #2a8f5a; border-color: #39d97a; }
   #kjScan .acts .go:disabled { opacity: .35; }
   #kjScanForget { display: block; margin: 22px auto 0; font-size: 12px !important; font-weight: 400 !important; border: 0 !important; background: none !important; opacity: .5; text-decoration: underline; }
+  #kjPaste { display: none; } body.kjpastemode #kjPaste { display: block; }
+  #kjPasteIn { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 16px; line-height: 1.4; border-radius: 10px; border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.07); color: #fff; font-family: inherit; resize: vertical; }
+  #kjPaste .pb { display: flex; gap: 8px; justify-content: flex-end; margin: 8px 0 10px; }
+  #kjPaste .pb button { font-size: 14px; font-weight: 700; padding: 8px 14px; border-radius: 9px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; }
+  #kjPaste .pb button.go { background: #2a8f5a; border-color: #39d97a; }
+  #kjPaste p.sm { font-size: 12px; opacity: .6; }
   #kjScanBody .msg { font-size: 14px; opacity: .75; padding: 10px 0; }
   #kjScanBody .row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
   #kjScanBody .row input[type=checkbox] { width: 20px; height: 20px; margin-top: 6px; flex: none; accent-color: #39d97a; }
@@ -878,7 +895,7 @@
 
 <!-- Options (only shown when someone opens it) -->
 <div id="kjPage"><div class="in">
-  <header><div class="hd"><div class="t"><span class="nm">KJQV</span><button id="kjWarn" aria-label="About experimental features" title="Experimental">⚠️</button><button id="kjDot" aria-label="Connection details" title="Connection"></button><button id="kjCmdBtn" aria-label="Quick actions" title="Quick actions"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
+  <header><div class="hd"><div class="t"><span class="nm">KJQV</span><button id="kjWarn" aria-label="About experimental features" title="Experimental">⚠️</button><button id="kjKeyBtn" aria-label="Claude API key" title="Claude API key"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3M18 5l2 2"/></svg></button><button id="kjDot" aria-label="Connection details" title="Connection"></button><button id="kjCmdBtn" aria-label="Quick actions" title="Quick actions"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
     </div>
     <div class="hb"><div id="kjCtrls"><div class="btns"><button id="kjScanBtn" aria-label="Add signups from a photo of the sheet" title="Signup sheet: add from a photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></button><button id="kjPlay" aria-label="Play or pause" title="Play / pause"></button><button id="kjRestart" aria-label="Restart song" title="Restart song (tap twice)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button><button id="kjSkip" aria-label="Skip song" title="Skip song (tap twice)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg></button><span id="kjArmMsg"></span></div></div><button id="kjOpts" aria-label="Options" title="Options"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
 <div id="kjInfo" class="st"><span id="kjConn" class="wait">○ Connecting to KaraFun…</span><span id="kjCtlSep"></span><span id="kjCtl"></span><span id="kjVx"></span></div>
@@ -886,16 +903,20 @@
   <div id="kjAlert"><b>Banned song signed up</b><div id="kjBanList"></div></div>
   <div id="kjDeleted"></div>
   <div id="kjCmd"><div class="cmdrow"><input id="kjCmdIn" type="text" placeholder="make Ember next · skip · Priya key down 2…" autocomplete="off" enterkeyhint="go"></div>
-    <div id="kjChips"></div>
-    <div id="kjCmdOut"></div></div>
+    <div id="kjCmdOut"></div>
+    <div id="kjChips"></div></div>
   <div class="sec">NOW SINGING</div><div id="kjNow"></div>
   <div id="kjVols"></div><div id="kjCtrlMsg"></div>
   <div class="sec qh">QUEUE <span id="kjCount"></span></div><div id="kjQueue"></div>
   <input id="kjScanFile" type="file" accept="image/*" hidden>
   <div id="kjSheetBg"></div>
-  <div id="kjScan"><div class="sh">Signups from a photo</div>
-    <div id="kjScanKey"><p>Reading handwriting uses Claude, with your own Anthropic API key (about a cent a photo, billed to you). It's saved only on this phone and only ever sent to Anthropic.</p>
+  <div id="kjScan"><div class="sh" id="kjScanTitle">Signups from a photo</div>
+    <div id="kjScanKey"><p id="kjKeyNote"></p><p>Reading handwriting (and quick actions it doesn't recognize) uses Claude, with your own Anthropic API key (about a cent a photo, billed to you). It's saved only on this phone and only ever sent to Anthropic.</p>
       <input id="kjScanKeyIn" type="password" placeholder="sk-ant-…" autocomplete="off"><button id="kjScanKeySave">Save key</button></div>
+    <div id="kjPaste"><p>In <b>Photos</b>, open the picture of the sheet, press and hold on the writing, tap <b>Copy All</b>, then paste it here. One signup per line works best: <i>Name – Song – Artist</i>.</p>
+      <textarea id="kjPasteIn" rows="7" placeholder="Ember – Goodbye Earl – The Chicks&#10;Jamo – Wanted Dead or Alive&#10;Bonny + Russell – Doin' It"></textarea>
+      <div class="pb"><button id="kjPasteBtn">Paste</button><button id="kjPasteGo" class="go">Find the songs</button></div>
+      <p class="sm">Live Text doesn't see cross-outs, so untick anyone who's done (anyone already in the queue or sung tonight is caught for you). Prefer Claude reading the photo itself? Options → <i>KJ view: signup sheet</i>.</p></div>
     <div id="kjScanBody"></div>
     <div class="acts"><button id="kjScanCancel">Cancel</button><button id="kjScanAdd" class="go">Add to queue</button></div>
     <button id="kjScanForget">Forget my API key</button></div>
@@ -2217,6 +2238,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Snap the paper signup sheet; Claude (with the KJ's own API key, kept only on this phone, never in a link)
   // reads singer / song / artist off it; KJ mode finds each song in KaraFun's catalog; you check the list and
   // tap Add, which appends them to the real KaraFun queue in sheet order.
+  var SCAN_CLAUDE = /^(on|yes|1|true|claude)$/i.test(String(cfg.photoscan || ""));
   var SCAN_MODEL = "claude-sonnet-5-5", SCAN_KEY = "kqv.claudekey", scanRows = [], scanVisible = [], scanAdded = [];
   function scanKey() { return load(SCAN_KEY) || ""; }
   // Tonight's sheet lines that didn't get added (not in KaraFun, or left unticked), kept on this phone till 6am
@@ -2237,12 +2259,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ytLink(x.title, x.artist) + '<button class="x" data-i="' + i + '" aria-label="Remove from this list">✕</button></div>';
     }).join("") : "";
   }
+  var scanKeyOnly = false;
+  function keyBtnDraw() { document.body.classList.toggle("kjhaskey", SCAN_CLAUDE || !!scanKey()); $("kjKeyBtn").classList.toggle("has", !!scanKey()); $("kjKeyBtn").title = scanKey() ? "Claude API key: saved" : "Claude API key: not set"; }
+  function keyOpen() {   // the 🔑 in the header: add, change or forget the key, nothing else
+    scanKeyOnly = true; document.body.classList.add("kjscan", "kjscankey", "kjkeyonly"); scanMsg(""); $("kjScanTitle").textContent = "Claude API key";
+    $("kjKeyNote").innerHTML = scanKey() ? "<b>✓ A key is saved on this phone.</b> Paste a new one to replace it." : "<b>No key saved yet.</b>";
+    $("kjScanForget").style.display = scanKey() ? "" : "none";
+  }
   function scanOpen() {
+    scanKeyOnly = false; $("kjKeyNote").innerHTML = ""; $("kjScanTitle").textContent = "Signups from a photo"; document.body.classList.remove("kjpastemode");
     document.body.classList.add("kjscan");
     document.body.classList.toggle("kjscankey", !scanKey() && !DEMO);
     $("kjScanForget").style.display = scanKey() ? "" : "none";
   }
-  function scanClose() { document.body.classList.remove("kjscan", "kjscankey"); scanRows = []; scanVisible = []; scanShow = 5; scanShowSkipped = false; $("kjScanBody").innerHTML = ""; $("kjScanFile").value = ""; }
+  function scanClose() { document.body.classList.remove("kjscan", "kjscankey", "kjkeyonly", "kjpastemode"); if ($("kjPasteIn")) $("kjPasteIn").value = ""; scanRows = []; scanVisible = []; scanShow = 5; scanShowSkipped = false; $("kjScanBody").innerHTML = ""; $("kjScanFile").value = ""; }
   function scanMsg(t) { $("kjScanBody").innerHTML = '<div class="msg">' + t + "</div>"; $("kjScanAdd").disabled = true; }
   function shrinkPhoto(file) {   // phones take huge photos; ~1600px is plenty to read handwriting and keeps it fast and cheap
     return new Promise(function (ok, bad) {
@@ -2290,7 +2320,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var DEMO_SHEET = [{ singer: "Kevin", title: "Friends in Low Places", artist: "Garth Brooks", done: true }, { singer: "Rachel", title: "Dancing Queen", artist: "ABBA" },
     { singer: "Tasha", title: "Before He Cheats", artist: "Carrie Underwood" }, { singer: "Shane", title: "Dead or Alive", artist: "Bon Jovi" },
     { singer: "Dana", title: "Total Eclips of the Heart", artist: "Bonnie Tyler" }, { singer: "Jo", title: "Wagon Wheel", artist: "Darius Rucker" },
-    { singer: "Kev", title: "Sweet Caroline", artist: "Neil Diamond" }, { singer: "Gloria", title: "I Will Survive", artist: "" },
+    { singer: "Kev", title: "My Buddy's Garage Band Song", artist: "The Tuesdays" }, { singer: "Gloria", title: "I Will Survive", artist: "" },
     { singer: "Big Mike", title: "Livin on a Prayer", artist: "Bon Jovi" }, { singer: "Tasha", title: "Bohemian Rapsody", artist: "Queen" },
     { singer: "Maya", title: "Valerie", artist: "Amy Winehouse" }];
   function scanSearch(q) {
@@ -2409,8 +2439,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function scanPhoto(file) {
     if (!file) return;
     scanOpen(); scanMsg("Reading the sheet…");
-    var got = DEMO && !scanKey() ? new Promise(function (ok) { setTimeout(function () { ok(JSON.parse(JSON.stringify(DEMO_SHEET))); }, 900); })
-      : shrinkPhoto(file).then(scanRead);
+    scanRun(DEMO && !scanKey() ? new Promise(function (ok) { setTimeout(function () { ok(JSON.parse(JSON.stringify(DEMO_SHEET))); }, 900); })
+      : shrinkPhoto(file).then(scanRead));
+  }
+  // Pasted Live Text: one signup per line, split on dashes, bars, tabs or " by "
+  var DEMO_PASTE = "Signups\nKevin - Friends in Low Places\nRachel – Dancing Queen – ABBA\nTasha - Before He Cheats\nShane - Dead or Alive - Bon Jovi\nDana | Total Eclips of the Heart\nJo - Wagon Wheel\nKev - My Buddy's Garage Band Song - The Tuesdays\nBig Mike - Livin on a Prayer by Bon Jovi\nMaya - Valerie - Amy Winehouse";
+  function pasteParse(t) {
+    return String(t || "").split(/\r?\n/).map(function (l) {
+      l = l.replace(/^\s*(?:\d+[.)]?|[-•*✓✔x]\s)\s*/i, "").trim();
+      if (!l || /^(signups?|sign up|name|singer)s?\b.*$/i.test(l) && !/[-–—|\t]/.test(l)) return null;
+      if (/^(name|singer)\b.*\b(song|title)\b/i.test(l)) return null;   // a header row
+      var p = l.split(/\s+[-–—|:]\s+|\t+|\s*[–—|]\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (p.length < 2) { var by = l.match(/^(.+?)\s+by\s+(.+)$/i); if (!by) return null; p = ["", by[1], by[2]]; }
+      var title = p[1], artist = p.slice(2).join(" ");
+      var b2 = !artist && title.match(/^(.+?)\s+by\s+(.+)$/i); if (b2) { title = b2[1]; artist = b2[2]; }
+      return { singer: p[0], title: title, artist: artist, done: false };
+    }).filter(Boolean);
+  }
+  function pasteOpen() {
+    scanKeyOnly = false; $("kjKeyNote").innerHTML = ""; $("kjScanTitle").textContent = "Signups from the sheet";
+    document.body.classList.add("kjscan", "kjpastemode"); $("kjScanForget").style.display = "none";
+    $("kjScanBody").innerHTML = ""; $("kjScanAdd").disabled = true;
+  }
+  function scanRun(got) {
     got.then(function (rows) {
       scanRows = (rows || []).filter(function (r) { return r && (r.singer || r.title); }).map(function (r) {
         return { singer: String(r.singer || "").trim().slice(0, 60), title: String(r.title || "").trim(), artist: String(r.artist || "").trim(), done: !!r.done };
@@ -2455,16 +2506,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     next();
   }
   if (KJ) {
-    if (/^(on|yes|1|true)$/i.test(String(cfg.photoscan || "")) || DEMO) document.body.classList.add("kjphoto");   // off unless you turn it on
+    // Signup sheet reader: pasted Live Text by default (free, no key); photoscan=on reads the photo with Claude (your key); photoscan=off hides it
+    if (!/^(off|no|0|false)$/i.test(String(cfg.photoscan || ""))) document.body.classList.add("kjphoto");
+    if (SCAN_CLAUDE || scanKey()) document.body.classList.add("kjhaskey");
     if (/^tiny$/i.test(cfg.kjrows || "")) document.body.classList.add("kjtiny"); else if (/^roomy$/i.test(cfg.kjrows || "")) document.body.classList.add("kjroomy");
-    $("kjScanBtn").onclick = function () { if (!scanKey() && !DEMO) { scanOpen(); scanMsg(""); return; } $("kjScanFile").click(); };
+    $("kjScanBtn").onclick = function () {
+      if (!SCAN_CLAUDE) { pasteOpen(); return; }
+      if (!scanKey() && !DEMO) { scanOpen(); scanMsg(""); return; } $("kjScanFile").click();
+    };
+    $("kjPasteBtn").onclick = function () {   // the phone asks once whether KJQV may read the clipboard
+      if (!navigator.clipboard || !navigator.clipboard.readText) { $("kjPasteIn").focus(); return; }
+      navigator.clipboard.readText().then(function (t) { if (t) $("kjPasteIn").value = t; }, function () { $("kjPasteIn").focus(); });
+    };
+    $("kjPasteGo").onclick = function () {
+      var t = $("kjPasteIn").value.trim();
+      if (!t && DEMO) t = DEMO_PASTE;
+      var rows = pasteParse(t);
+      if (!rows.length) { scanMsg("Paste the sheet's text first (Photos → press on the writing → Copy All)."); return; }
+      document.body.classList.remove("kjpastemode"); scanRun(Promise.resolve(rows));
+    };
     $("kjScanFile").onchange = function () { scanPhoto(this.files && this.files[0]); };
     $("kjScanKeySave").onclick = function () {
       var k = $("kjScanKeyIn").value.trim(); if (!/^sk-/.test(k)) { $("kjScanKeyIn").focus(); return; }
-      save(SCAN_KEY, k); $("kjScanKeyIn").value = ""; document.body.classList.remove("kjscankey"); $("kjScanForget").style.display = "";
+      save(SCAN_KEY, k); $("kjScanKeyIn").value = ""; document.body.classList.remove("kjscankey"); $("kjScanForget").style.display = ""; keyBtnDraw();
+      if (scanKeyOnly) { scanClose(); $("kjCtrlMsg").textContent = "Claude API key saved on this phone."; return; }
       scanMsg("Key saved on this phone. Now take the photo."); $("kjScanFile").click();
     };
-    $("kjScanForget").onclick = function () { try { localStorage.removeItem(SCAN_KEY); } catch (e) {} scanClose(); };
+    $("kjScanForget").onclick = function () { try { localStorage.removeItem(SCAN_KEY); } catch (e) {} scanClose(); keyBtnDraw(); };
+    $("kjKeyBtn").onclick = keyOpen; keyBtnDraw();
     $("kjScanCancel").onclick = scanClose;
     $("kjScanAdd").onclick = scanAdd;
     $("kjMissHead").onclick = function () { kjMissOpen = !kjMissOpen; missDraw(); };
@@ -2499,7 +2568,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ---------------------------------------------------------------- Change song (search KaraFun's catalog)
   // KaraFun's own remote searches with GET <code>/?type=search&q=…, which also returns each song's key and length.
   var DEMO_CATALOG = [
-    [37118, "Country Girl (Shake It For Me)", "Luke Bryan", "Em", 225], [8231, "Girls Just Want to Have Fun", "Cyndi Lauper", "F#", 232],
+    [3101, "Goodbye Earl", "The Chicks", "G", 259], [3102, "Goodbye Earl (Live)", "The Chicks", "G", 265], [37118, "Country Girl (Shake It For Me)", "Luke Bryan", "Em", 225], [8231, "Girls Just Want to Have Fun", "Cyndi Lauper", "F#", 232],
     [3001, "Before He Cheats", "Carrie Underwood", "F#m", 199], [3002, "Friends in Low Places", "Garth Brooks", "A", 258],
     [3003, "Livin' on a Prayer", "Bon Jovi", "Em", 250], [3004, "Dancing Queen", "ABBA", "A", 231],
     [3005, "Total Eclipse of the Heart", "Bonnie Tyler", "Ab", 270], [3006, "I Will Survive", "Gloria Gaynor", "Am", 198],
@@ -2821,13 +2890,49 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("kjChips").innerHTML = names.map(function (n) { return '<button class="nm' + (nameKey(n) === nameKey(kjChipName) ? " sel" : "") + '" data-n="' + esc(n) + '">' + esc(n) + "</button>"; }).join("") +
       '<span class="sep"></span>' + acts.map(function (a) { return '<button class="ac" data-a="' + a[0] + '">' + a[1] + "</button>"; }).join("");
   }
-  var kjCmdPlan = null;
+  var kjCmdPlan = null, kjCmdShowPlan = null;
+  // "add Ember singing Goodbye Earl by the Chicks up next" / "add Jo doing Wagon Wheel" / "sign up Mike for Crazy Train at 3"
+  function kjParseAdd(t) {
+    t = String(t || "").trim().replace(/[.!?]+$/, "");
+    var m = t.match(/^(?:add|sign up|signup|put up|put)\s+(.+?)\s+(?:singing|doing|to sing|sings|with|for|on)\s+(.+)$/i) ||
+      t.match(/^(?:let |have )?(.+?)\s+(?:wants to sing|wants to do|would like to sing|would like|wants|is gonna sing|is going to sing|will sing|is singing|is doing|sings|requested|requests)\s+(.+)$/i);
+    if (!m) return null;
+    var song = m[2], where = "last", w;
+    if (/^(?:up )?(?:nex|next|first|last)$/i.test(song.trim())) return null;   // "Mike wants to sing next" is a move, not a song
+    if ((w = song.match(/\s+(?:up nex|up next|nex|next|first|to the top|at the top)$/i))) { where = "next"; song = song.slice(0, w.index); }
+    else if ((w = song.match(/\s+(?:last|at the end|to the end|at the bottom)$/i))) { song = song.slice(0, w.index); }
+    else if ((w = song.match(/\s+(?:at|to|in)\s+(?:#|number |spot |position )?(\d+)(?:st|nd|rd|th)?$/i))) { where = Math.max(1, +w[1]); song = song.slice(0, w.index); }
+    var by = song.match(/^(.+?)\s+by\s+(.+)$/i), title = by ? by[1] : song, artist = by ? by[2].replace(/^the\s+/i, "") : "";
+    title = title.replace(/^["“']|["”']$/g, "").trim(); if (!title) return null;
+    var singer = tidyName(m[1].replace(/\b\w/g, function (c) { return c.toUpperCase(); }));
+    return { do: "add", singer: singer, title: title, artist: artist, where: where };
+  }
+  function kjAddPick(a, i) {
+    var m = a.alts[i]; a.pick = i; a.songId = m.songId; a.mt = m;
+    var rest = kjRest().length, wh = a.where === "next" ? "next" : a.where === "last" ? "at the end (#" + (rest + 1) + ")" : "at #" + Math.min(a.where, rest + 1);
+    a.text = "Add " + a.singer + " · " + m.title + (m.artist ? " - " + m.artist : "") + ", " + wh;
+  }
+  function kjAdd(a) {
+    var m = a.mt; if (m.key) keyCache[m.songId] = m.key; if (m.duration) durCache[m.songId] = m.duration;
+    var cur = current, rest = queue.filter(function (it) { return !cur || String(it.id) !== String(cur.id); });
+    var idx = a.where === "next" ? 0 : a.where === "last" ? -1 : Math.min(a.where - 1, rest.length);
+    var ci = -1; if (cur) queue.forEach(function (q, n) { if (ci < 0 && String(q.id) === String(cur.id)) ci = n; });
+    var off = ci >= 0 ? ci + 1 : 0, txt = "Added " + a.text.replace(/^Add /, ""), keys = [a.singer + " · " + m.title];
+    if (DEMO) {
+      var it = { id: "add" + Date.now(), song: { id: { type: 1, id: m.songId }, title: m.title, artist: m.artist, options: { singer: a.singer } } };
+      if (idx < 0) queue.push(it); else queue.splice(off + idx, 0, it);
+      kjLog(txt, undefined, keys); render(); return;
+    }
+    var req = { song: { type: 1, id: m.songId }, options: { singer: a.singer } }; if (idx >= 0) req.position = off + idx;
+    kjLog(txt, kjSend("remote.AddToQueueRequest", req, "adding " + a.singer), keys);
+  }
   // The color of an action, matching the rest of KJ mode: up/next green, down/last/remove red,
   // key down orange, key up pink, pause yellow, anything else neutral
   function kjTone(a) {
     var G = "77,255,149", Rd = "255,90,90", O = "255,159,67", P = "255,107,214", Y = "255,207,90", N = "235,235,245";
     var it = a.id !== undefined ? queue.filter(function (q) { return String(q.id) === String(a.id); })[0] : null;
     if (a.do === "move") { var from = it ? kjRest().indexOf(it) : -1; return a.to < from ? G : a.to > from ? Rd : N; }
+    if (a.do === "add") return G;
     if (a.do === "remove" || a.do === "skip") return Rd;
     if (a.do === "play") return G;
     if (a.do === "pause" || a.do === "restart") return Y;
@@ -2838,16 +2943,38 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function kjCmdShow(html) { $("kjCmdOut").innerHTML = html; }
   function kjCmdRun() {
     var t = $("kjCmdIn").value.trim(); if (!t) { kjCmdShow(""); return; }
-    var plan = kjParse(t);
-    var show = function (p) {
+    var show = kjCmdShowPlan = function (p) {
       kjCmdPlan = p;
       var tones = p.map(kjTone), one = tones.every(function (t) { return t === tones[0]; }) ? tones[0] : "255,255,255";
       kjCmdShow('<div class="plan" style="--t:' + one + '">' + p.map(function (a, i) { return '<div class="cp" style="color:rgb(' + tones[i] + ')">→ ' + esc(a.text) + "</div>"; }).join("") +
+        (p[0].alts && p[0].alts.length > 1 ? '<div class="alts">Or: ' + p[0].alts.map(function (m, i) { return i === p[0].pick ? "" :
+          '<button data-alt="' + i + '">' + esc(m.title) + ' <span class="art">' + esc(m.artist || "") + "</span></button>"; }).join("") + "</div>" : "") +
         '<div class="cb"><button data-c="no">Cancel</button><button class="go" data-c="yes">Do it</button></div></div>');
     };
+    var add = kjParseAdd(t);
+    if (add) {   // "add Ember singing Goodbye Earl by the Chicks next": find it in KaraFun's catalog first
+      kjCmdShow('<div class="cp">Looking up “' + esc(add.title) + "” in KaraFun…</div>");
+      var row = { title: add.title, artist: add.artist };
+      // no "by": if the words together find nothing, try the last few words as the artist ("goodbye earl the chicks")
+      var tryFind = function (k) {
+        return scanFind(row).then(function () {
+          var wd = add.title.split(/\s+/);
+          if ((row.matches || []).length || add.artist || k >= Math.min(4, wd.length - 1)) return;
+          row = { title: wd.slice(0, wd.length - k - 1).join(" "), artist: wd.slice(wd.length - k - 1).join(" ").replace(/^the\s+/i, "") };
+          return tryFind(k + 1);
+        });
+      };
+      tryFind(0).then(function () {
+        var ms = (row.matches || []).map(function (m) { return [add.artist ? scanScore(row, m) : Math.max(scanScore(row, m), wordsIn(scanNorm(row.title), scanNorm(m.title + " " + m.artist))), m]; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (a) { return a[1]; }).slice(0, 4);
+        if (!ms.length) { kjCmdShow('<div class="err">KaraFun has nothing for “' + esc(add.title + (add.artist ? " by " + add.artist : "")) + "”. Check the spelling, or try just the title.</div>"); return; }
+        add.alts = ms; kjAddPick(add, 0); show([add]);
+      });
+      return;
+    }
+    var plan = kjParse(t);
     if (plan) { show(plan); return; }
     if (!scanKey() || DEMO) { kjCmdShow('<div class="err">Didn\'t catch that' + (/next|move|remove|key|tempo|skip/.test(t.toLowerCase()) ? " (no signup by that name?)" : "") +
-      ". Try: make Ember next · Ember to 3 · remove Ember · skip · Ember key down 2</div>"); return; }
+      ". Try: make Ember next · Ember to 3 · remove Ember · skip · Ember key down 2 · add Ember singing Goodbye Earl next</div>"); return; }
     kjCmdShow('<div class="cp">Asking Claude…</div>');
     kjAskClaude(t).then(show, function (e) { kjCmdShow('<div class="err">' + esc(e.message || String(e)) + "</div>"); });
   }
@@ -2855,7 +2982,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var p = kjCmdPlan; kjCmdPlan = null; if (!p) return;
     p.forEach(function (a) {
       var it = a.id !== undefined ? queue.filter(function (q) { return String(q.id) === String(a.id); })[0] : null;
-      if (a.do === "move") kjMove(a.id, a.to);
+      if (a.do === "add") kjAdd(a);
+      else if (a.do === "move") kjMove(a.id, a.to);
       else if (a.do === "remove") kjRemove(a.id);
       else if (a.do === "skip") pressBtn("kjSkip");   // the same as tapping the button twice
       else if (a.do === "pause") { if (playerState === 4) pressBtn("kjPlay"); }
@@ -2901,6 +3029,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!kjRmTap("sheet:" + kjEdit.id, this, "Remove")) return;
       var id = kjEdit.id; kjCloseEdit(); kjRemove(id);
     };
+    // Keep the popup inside what's visible: under the ⚡, and above the iPhone keyboard when typing
+    function kjCmdPlace() {
+      if (!document.body.classList.contains("kjcmd")) return;
+      var vv = window.visualViewport, top = vv ? vv.offsetTop : 0, h = vv ? vv.height : window.innerHeight;
+      var hb = $("kjCmdBtn").getBoundingClientRect(), y = hb.bottom > 0 && hb.bottom < h * .4 ? hb.bottom + 8 : 8;
+      $("kjCmd").style.top = (top + y) + "px"; $("kjCmd").style.maxHeight = Math.max(140, h - y - 10) + "px";
+    }
+    if (window.visualViewport) { visualViewport.addEventListener("resize", kjCmdPlace); visualViewport.addEventListener("scroll", kjCmdPlace); }
     function kjCmdClose() { document.body.classList.remove("kjcmd"); kjCmdPlan = null; kjCmdShow(""); }
     document.addEventListener("pointerdown", function (e) {   // tap anywhere outside the popup to close it
       if (!document.body.classList.contains("kjcmd") || !e.target.closest || e.target.closest("#kjCmd, #kjCmdBtn")) return;
@@ -2908,7 +3044,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }, true);
     $("kjCmdBtn").onclick = function () {
       var on = document.body.classList.toggle("kjcmd");
-      if (on) { var hb = $("kjCmdBtn").getBoundingClientRect(); $("kjCmd").style.top = Math.max(8, hb.bottom + 8) + "px"; }
+      if (on) kjCmdPlace();
       kjChipName = ""; if (on) kjChipsDraw(); else { kjCmdPlan = null; kjCmdShow(""); }   // chips first; tap the box to type
     };
     $("kjChips").addEventListener("click", function (e) {
@@ -2918,7 +3054,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (a) { $("kjCmdIn").value = (kjChipName ? kjChipName + " " : "") + a; kjCmdRun(); }
     });
     $("kjCmdIn").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); kjCmdRun(); } });
-    $("kjCmdOut").addEventListener("click", function (e) { var c = e.target.getAttribute && e.target.getAttribute("data-c");
+    $("kjCmdOut").addEventListener("click", function (e) {
+      var ab = e.target.closest && e.target.closest("[data-alt]");
+      if (ab && kjCmdPlan && kjCmdPlan[0].alts) { kjAddPick(kjCmdPlan[0], +ab.getAttribute("data-alt")); kjCmdShowPlan(kjCmdPlan); return; }
+      var c = e.target.getAttribute && e.target.getAttribute("data-c");
       if (c === "yes") { kjCmdDo(); kjCmdClose(); } else if (c === "no") { kjCmdPlan = null; kjCmdShow(""); } });
     $("kjActHead").onclick = function () { kjActOpen = !kjActOpen; actDraw(); };
     setTimeout(actDraw, 0);   // the log loads further down the page
@@ -3186,7 +3325,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (cur) {
       var c = info(cur);
-      $("kjNow").innerHTML = '<div class="now" id="kjNowCard"><div class="top"><div class="who">' + (isBreakItem(cur) ? esc(c.singer || "Break") : c.singer ? nameTagged(c.singer) : "No name") +
+      $("kjNow").innerHTML = '<div class="now" id="kjNowCard"><div class="top"><div class="who">' + (isBreakItem(cur) ? esc(c.singer || "Break") : esc(c.singer || "No name") + '<span class="wave kjwave' + (playerState === 4 ? "" : " still") + '"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>') +
         '</div><span id="kjLeft"></span></div><div class="what"><span class="st">' + songHTML(c.title, c.artist) + '</span>' +
         (isBreakItem(cur) ? "" : kjBadges(cur, true, true)) + '</div>' + (isBreakItem(cur) ? "" : kjBadges(cur, true)) + '<div class="kbar"><i id="kjBar"></i></div></div>';
       $("kjNowCard").setAttribute("data-edit", isBreakItem(cur) ? "" : String(cur.id));
@@ -4104,7 +4243,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["kjcontrols", "KJ view: play, skip and restart", [["", "Off"], ["on", "On (experimental)"]]],
     ["keys", "KJ view: show keys as", [["", "Default (# + b)"], ["sharp", "Sharps only (#)"], ["flat", "Flats only (b)"]]],
     ["vx5", "KJ view: VX5 key presets (laptop + USB)", [["", "Off"], ["100", "Presets 100–124"], ["1", "Presets 1–25"]]],
-    ["photoscan", "KJ view: signups from a photo (your own Claude API key)", [["", "Off"], ["on", "On"]]],
+    ["photoscan", "KJ view: signup sheet", [["", "Paste from Live Text (free)"], ["on", "Photo read by Claude (your API key)"], ["off", "Off"]]],
     ["kjrows", "KJ view: queue size", [["", "Compact (about 10 on screen)"], ["tiny", "Tiny (about 15, one line each)"], ["roomy", "Roomy (bigger text)"]]],
     ["#", "Old Fire Sticks"],
     ["lite", "Simple GFX mode (for old Fire Sticks)", [["", "Auto"], ["on", "On"], ["off", "Off"]]]
