@@ -501,6 +501,20 @@
   #kjSheet { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9200; background: #1a1830; border-radius: 16px 16px 0 0;
     padding: 16px 18px 22px; max-width: 640px; margin: 0 auto; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
   body.kjsheet #kjSheet, body.kjsheet #kjSheetBg { display: block; }
+  #kjMidi { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9200; background: #1a1830; border-radius: 16px 16px 0 0;
+    padding: 16px 18px 22px; max-width: 640px; margin: 0 auto; box-shadow: 0 -10px 30px rgba(0,0,0,.5); font-size: 15px; line-height: 1.45; }
+  body.kjmidi #kjMidi, body.kjmidi #kjSheetBg { display: block; }
+  #kjMidi .sh { font-size: 12px; font-weight: 800; letter-spacing: .12em; opacity: .55; }
+  #kjMidiSt { margin: 8px 0; font-weight: 700; } #kjMidiSt.ok { color: #6dff9a; } #kjMidiSt.bad { color: #ff7b7b; } #kjMidiSt.wait { color: #ffcf5a; }
+  #kjMidiList div { padding: 6px 10px; margin: 4px 0; border-radius: 8px; background: rgba(255,255,255,.06); }
+  #kjMidiList div.hit { background: rgba(57,255,106,.15); color: #6dff9a; font-weight: 700; }
+  #kjMidi .note { font-size: 13px; opacity: .75; margin: 8px 0; } #kjMidi .note:empty { display: none; }
+  #kjMidi .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  #kjMidi .acts button { flex: 1; padding: 10px; font-size: 14px; font-weight: 700; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #fff; }
+  #kjMidi .acts button.go { background: #39ff6a; color: #052b10; border-color: #39ff6a; }
+  #kjMidi .acts button:disabled { opacity: .3; }
+  #kjMidiBtn { flex: none; order: 2; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: #fff; }
+  #kjVx { cursor: pointer; }
   #kjSheet .sh { font-size: 12px; font-weight: 800; letter-spacing: .12em; opacity: .55; }
   #kjSheetT { font-size: 16px; font-weight: 700; margin: 4px 0 12px; }
   #kjSheet .f { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 15px; }
@@ -913,7 +927,7 @@
   <header><div class="hd"><div class="t"><span class="nm">KJQV</span><button id="kjWarn" aria-label="About experimental features" title="Experimental">⚠️</button><button id="kjKeyBtn" aria-label="Claude API key" title="Claude API key"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3M18 5l2 2"/></svg></button><button id="kjDot" aria-label="Connection details" title="Connection"></button><button id="kjCmdBtn" aria-label="Quick actions" title="Quick actions"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
     </div>
     <div class="hb"><div id="kjCtrls"><div class="btns"><button id="kjScanBtn" aria-label="Add signups from a photo of the sheet" title="Signup sheet: add from a photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></button><button id="kjPlay" aria-label="Play or pause" title="Play / pause"></button><button id="kjRestart" aria-label="Restart song" title="Restart song (tap twice)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button><button id="kjSkip" aria-label="Skip song" title="Skip song (tap twice)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg></button><span id="kjArmMsg"></span></div></div><button id="kjOpts" aria-label="Options" title="Options"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
-<div id="kjInfo" class="st"><span id="kjConn" class="wait">○ Connecting to KaraFun…</span><span id="kjCtlSep"></span><span id="kjCtl"></span><span id="kjVx"></span><button id="kjSwitch" title="Log out of this KaraFun code">Log out</button></div>
+<div id="kjInfo" class="st"><span id="kjConn" class="wait">○ Connecting to KaraFun…</span><span id="kjCtlSep"></span><span id="kjCtl"></span><span id="kjVx"></span><button id="kjMidiBtn" title="Check MIDI (VX5)">MIDI</button><button id="kjSwitch" title="Log out of this KaraFun code">Log out</button></div>
   <div id="kjWarnMsg"><b>⚠️ Experimental.</b> The controls change your real KaraFun queue. They need KJ mode to be an admin in KaraFun (tap the dot for its name).</div>
   <div id="kjAlert"><b>Banned song signed up</b><div id="kjBanList"></div></div>
   <div id="kjDeleted"></div>
@@ -949,6 +963,10 @@
     <div class="note ctl">Name, key and tempo change the signup in KaraFun; locked vocal levels are set each time this singer's song starts (experimental).</div>
     <div class="note noctl">Turn on KJ controls in Options to change the name, key or tempo here.</div>
     <div class="acts"><button id="kjSheetRemove" class="ctl" title="Remove from the queue">Remove</button><button id="kjSheetCancel">Cancel</button><button id="kjSheetSave">Save</button></div></div>
+  <div id="kjMidi"><div class="sh">MIDI CHECK</div>
+    <div id="kjMidiSt"></div><div id="kjMidiList"></div>
+    <div class="note" id="kjMidiHelp"></div>
+    <div class="acts"><button id="kjMidiTest">Send test preset</button><button id="kjMidiAsk" class="go">Ask for permission</button><button id="kjMidiX">Close</button></div></div>
   <div id="kjNightBox"><div id="kjNightHead" role="button"></div><div id="kjNightList"></div></div>
   <div id="kjActBox"><div id="kjActHead" role="button"></div><div id="kjActList"></div></div>
   <div id="kjMissBox"><div id="kjMissHead" role="button"></div><div id="kjMissList"></div></div>
@@ -2208,18 +2226,63 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return { slot: vx5Start + i + (minor ? 12 : 0), name: SHARPS[i] + (minor ? "m" : "") };
   }
   function vx5Show(t, bad) { var el = $("kjVx"); if (!el) return; el.textContent = t || ""; el.className = bad ? "bad" : t ? "ok" : ""; }
+  var VX5_RX = /vx5|headrush|auto-?tune/i, midiAcc = null;
+  function vx5Use(acc) {   // pick the VX5 from the MIDI devices, again whenever one is plugged in or out
+    midiAcc = acc;
+    function pick() {
+      vx5Out = null;
+      acc.outputs.forEach(function (o) { if (!vx5Out && VX5_RX.test(o.name || "")) vx5Out = o; });
+      vx5Sent = null;
+      if (vx5Start && !DEMO) { if (!vx5Out) vx5Show("VX5 not found: plug it in by USB", true); else { vx5Show("VX5 connected"); vx5Sync(); } }
+      if (document.body.classList.contains("kjmidi")) midiDraw();
+    }
+    acc.onstatechange = pick; pick();
+  }
   function vx5Connect() {
     if (!KJ || !vx5Start || DEMO) return;
     if (!navigator.requestMIDIAccess) { vx5Show("VX5: needs Chrome or Edge on a computer", true); return; }
-    navigator.requestMIDIAccess({ sysex: false }).then(function (acc) {
-      function pick() {
-        vx5Out = null;
-        acc.outputs.forEach(function (o) { if (!vx5Out && /vx5|headrush|auto-?tune/i.test(o.name || "")) vx5Out = o; });
-        vx5Sent = null;
-        if (!vx5Out) vx5Show("VX5 not found: plug it in by USB", true); else { vx5Show("VX5 connected"); vx5Sync(); }
-      }
-      acc.onstatechange = pick; pick();
-    }, function () { vx5Show("VX5: MIDI was blocked (allow it in the browser)", true); });
+    navigator.requestMIDIAccess({ sysex: false }).then(vx5Use, function () { vx5Show("VX5: MIDI was blocked (tap MIDI to fix)", true); });
+  }
+  // MIDI check: the browser only shows its permission pop-up after a tap, so this button asks for it
+  // and lists what it can see.
+  function midiSt(t, cls) { var el = $("kjMidiSt"); el.textContent = t; el.className = cls || ""; }
+  function midiHelp(h) { $("kjMidiHelp").innerHTML = h || ""; }
+  var BLOCKED_HELP = "To allow it: click the icon at the left of the address bar → <b>Site settings</b> → <b>MIDI devices</b> → <b>Allow</b>, reload, then tap MIDI again. In Brave, also turn <b>Shields</b> off for this site.";
+  function midiDraw() {
+    var outs = [], ins = 0;
+    midiAcc.outputs.forEach(function (o) { outs.push(o); }); midiAcc.inputs.forEach(function () { ins++; });
+    $("kjMidiList").innerHTML = outs.map(function (o) { var hit = VX5_RX.test(o.name || ""); return '<div' + (hit ? ' class="hit"' : "") + ">" + (hit ? "✓ " : "") + esc(o.name || "Unnamed device") + (o.manufacturer ? ' <span style="opacity:.6">· ' + esc(o.manufacturer) + "</span>" : "") + "</div>"; }).join("");
+    if (!outs.length) { midiSt("MIDI allowed, but no devices found", "wait"); midiHelp("Plug the VX5 in by USB and switch it on. It shows up here as soon as the computer sees it."); }
+    else if (vx5Out) { midiSt("MIDI allowed · VX5 found", "ok"); midiHelp(vx5Start ? "Each song's key loads its preset (" + vx5Start + "–" + (vx5Start + 24) + "). <b>Send test preset</b> loads the one for the song that's on now." : "To switch presets by key, turn on <b>KJ view: VX5 key presets</b> in Options."); }
+    else { midiSt("MIDI allowed · " + outs.length + " device" + (outs.length > 1 ? "s" : "") + ", but no VX5", "wait"); midiHelp("KJQV looks for a device named VX5, HeadRush or Auto-Tune. If yours is listed under another name, tell me what it says."); }
+    if (ins && !outs.length) midiHelp("Found " + ins + " MIDI input" + (ins > 1 ? "s" : "") + " but nothing KJQV can send to. Plug the VX5 in by USB and switch it on.");
+    $("kjMidiAsk").textContent = "Check again";
+    $("kjMidiTest").disabled = !(vx5Out && vx5Start && current && !isBreakItem(current));
+  }
+  function midiCheck(ask) {
+    $("kjMidiList").innerHTML = ""; $("kjMidiTest").disabled = true; $("kjMidiAsk").textContent = "Ask for permission";
+    if (!navigator.requestMIDIAccess) { midiSt("This browser can't use MIDI", "bad"); midiHelp("Use <b>Chrome</b> or <b>Edge</b> on a computer with the VX5 plugged in. Browsers on iPhone and iPad can't talk to MIDI gear."); $("kjMidiAsk").disabled = true; return; }
+    $("kjMidiAsk").disabled = false;
+    var go = function () {
+      midiSt("Asking for MIDI permission… look for a pop-up near the address bar", "wait"); midiHelp("");
+      navigator.requestMIDIAccess({ sysex: false }).then(function (acc) { vx5Use(acc); midiDraw(); },
+        function (e) { midiSt("MIDI was blocked" + (e && e.name && e.name !== "SecurityError" ? " (" + e.name + ")" : ""), "bad"); midiHelp(BLOCKED_HELP); $("kjMidiAsk").textContent = "Try again"; });
+    };
+    if (ask) return go();
+    // Just opened: say where things stand without popping anything up until they tap
+    var q = navigator.permissions && navigator.permissions.query ? navigator.permissions.query({ name: "midi" }) : Promise.reject();
+    q.then(function (p) {
+      if (p.state === "granted") go();
+      else if (p.state === "denied") { midiSt("MIDI is blocked for this site", "bad"); midiHelp(BLOCKED_HELP); }
+      else { midiSt("MIDI hasn't been allowed yet", "wait"); midiHelp("Tap <b>Ask for permission</b>, then choose <b>Allow</b> in the pop-up."); }
+    }, function () { midiSt("Tap Ask for permission to check MIDI", "wait"); midiHelp(""); });
+  }
+  function midiOpen() { document.body.classList.add("kjmidi"); midiCheck(false); }
+  function midiClose() { document.body.classList.remove("kjmidi"); }
+  if (KJ) {
+    $("kjMidiBtn").onclick = midiOpen; $("kjVx").onclick = midiOpen; $("kjMidiX").onclick = midiClose;
+    $("kjMidiAsk").onclick = function () { midiCheck(true); };
+    $("kjMidiTest").onclick = function () { vx5Sent = null; vx5Sync(); midiSt($("kjVx").textContent || "Sent", /couldn/.test($("kjVx").textContent) ? "bad" : "ok"); };
   }
   function vx5Sync() {
     if (!KJ || !vx5Start) return;
@@ -3143,7 +3206,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var b = e.target.closest && e.target.closest("[data-nv]"); if (!b) return;
       kjNightView = b.getAttribute("data-nv"); renderNight();
     });
-    $("kjSheetBg").onclick = kjCloseEdit;
+    $("kjSheetBg").onclick = function () { if (document.body.classList.contains("kjmidi")) midiClose(); else kjCloseEdit(); };
     $("kjSheetSave").onclick = function () {
       var E = kjEdit; if (!E) return;
       var nowLive = E.live || (!!current && String(current.id) === String(E.id));   // started while the sheet was open

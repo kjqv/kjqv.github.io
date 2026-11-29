@@ -136,7 +136,7 @@ The VX5 can't be told a key over USB, but since firmware 1.3 a computer can swit
 
 **Setting up the presets on the VX5:** for each slot, load it, press **Key** and set the note and scale, make sure **AutoTune** is on (it's saved with each preset), then hold the Preset/Edit knob and choose **Save**. Empty slots work fine as a starting point. Keep Speed, Humanize and Range the same on every slot; leave the VX5's **FX** off if your board does the effects. Renaming each preset to its key (*C*, *F#m*…) lets you check the pedal at a glance.
 
-**Running it:** open KJ mode on the laptop the VX5 is plugged into by USB, in **Chrome or Edge** (browsers on iPhone and iPad can't talk to MIDI gear), for example `?code=YOURCODE&kj=on&keys=sharp&vx5=100`. Leave the controls off there so your phone stays the remote. Allow MIDI when the browser asks. The connection dot's details show *VX5: preset 117 (Fm)*, or what's wrong. KJQV only sends a preset number on MIDI channel 1, so the pedal shows keys its own way (*F#/Gb*) whatever KJQV's sharps/flats setting is.
+**Running it:** open KJ mode on the laptop the VX5 is plugged into by USB, in **Chrome or Edge** (browsers on iPhone and iPad can't talk to MIDI gear), for example `?code=YOURCODE&kj=on&keys=sharp&vx5=100`. Leave the controls off there so your phone stays the remote. Allow MIDI when the browser asks. If it never asks, tap the connection dot, then **MIDI**: it asks for permission, lists the MIDI devices it can see, says whether it found the VX5, and has a **Send test preset** button. The connection dot's details show *VX5: preset 117 (Fm)*, or what's wrong. KJQV only sends a preset number on MIDI channel 1, so the pedal shows keys its own way (*F#/Gb*) whatever KJQV's sharps/flats setting is.
 
 </details>
 
