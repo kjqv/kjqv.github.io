@@ -808,7 +808,10 @@
   #setup p { font-size: 2.6vh; color: var(--dim); margin: 0 0 3vh; }
   #codeBox { font-size: 8vh; font-weight: 800; letter-spacing: .4em; padding-left: .4em;
     min-height: 11vh; margin-bottom: 3vh; font-variant-numeric: tabular-nums; }
-  #codeBox .ph { color: rgba(255,255,255,.18); }
+  #codeBox { color: #fff; }
+  #codeBox .ph { color: rgba(255,255,255,.28); }
+  #codeBox .cur { color: var(--yellow, #ffd75e); animation: kqvcur 1s steps(2, start) infinite; }   /* where the next digit goes */
+  @keyframes kqvcur { to { visibility: hidden; } }
   #pad { display: grid; grid-template-columns: repeat(3, 12vh); gap: 1.6vh; justify-content: center; }
   #about { margin-top: 3vh; font-size: 2.3vh; color: var(--dim); }
   #about a { color: #fff; }
@@ -843,6 +846,10 @@
     #pad button:focus, #setup button:focus { border-color: transparent; background: rgba(30,24,80,.92); }
     #pad button:active { background: rgba(70,40,140,.95); border-color: var(--yellow); }
   }
+  /* TV remotes and keyboards: an unmistakable ring on the key you're on (some TVs count as touch screens, so this
+     doesn't rely on that) */
+  body.kbd #pad button:focus, body.kbd #setup button:focus, #pad button:focus-visible, #setup button:focus-visible {
+    outline: .6vh solid #fff; outline-offset: .4vh; border-color: var(--yellow, #ffd75e); background: rgba(110,70,210,.98); transform: scale(1.08); }
   #menu button { font-size: 2.8vh; padding: 1.6vh 2.4vw; }
   button:focus { outline: none; border-color: var(--yellow); background: rgba(var(--next),.16); }
   /* ---------- options panel (Customize on the code screen, or Options in the menu) ---------- */
@@ -4219,9 +4226,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var b = t.closest && t.closest("#pad button");
     if (b) pressKey(b.textContent);
   }, { passive: false });
+  // Remember whether the last input was keys (TV remote, keyboard) or touch, to show the focus ring only for keys
+  document.addEventListener("keydown", function (e) { if (/Arrow|Tab|Enter|^\d$/.test(e.key || "")) document.body.classList.add("kbd"); }, true);
+  document.addEventListener("pointerdown", function () { document.body.classList.remove("kbd"); }, true);
   function drawCode() {
     var s = "";
-    for (var i = 0; i < 6; i++) s += entry[i] ? esc(entry[i]) : '<span class="ph">•</span>';
+    for (var i = 0; i < 6; i++) s += entry[i] ? esc(entry[i]) : i === entry.length ? '<span class="cur">_</span>' : '<span class="ph">•</span>';
     $("codeBox").innerHTML = s;
   }
   function pressKey(k) {
