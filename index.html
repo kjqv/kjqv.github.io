@@ -1624,7 +1624,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // that can be exchanged for a fresh URL. KaraFun serves these with
   // Access-Control-Allow-Origin: *, so no server is needed.
   function fetchSession(c) {
-    return fetch(KF_HOST + c + "/", { cache: "no-store" }).then(function (r) { return r.text(); })
+    return fetch(KF_HOST + c + "/", { cache: "no-store" }).then(function (r) {
+        if (r.status === 403 || r.status === 429) { var e = new Error("blocked"); e.blocked = true; throw e; }
+        return r.text();
+      })
       .then(function (html) {
         var kcs = (html.match(/"kcs_url"\s*:\s*"([^"]+)"/) || [])[1];
         var hash = (html.match(/"hash"\s*:\s*"([a-f0-9]+)"/) || [])[1];
@@ -1661,6 +1664,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       session = r[1];
       startClient(session.kcsUrl);
     }).catch(function (err) {
+      if (err && err.blocked) {   // KaraFun's website is refusing this network: back right off so the block can lift
+        setPill("KaraFun is refusing this network for now (too many requests). Trying again in a few minutes…", true);
+        retryFails = Math.max(retryFails, 6); retryLater(60000); return;
+      }
       if (err && err.message === "no-session") {
         setPill("KaraFun session not found. Is remote control on? Retrying…", true);
       } else {
@@ -1670,9 +1677,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   }
 
+  // Retries back off (doubling, up to 5 minutes) so a screen left on with KaraFun closed doesn't hammer KaraFun's
+  // website all night: too many requests from one network gets it blocked ("Forbidden") for everyone there.
+  var retryFails = 0, retryAt = 0;
   function retryLater(ms) {
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(connect, ms);
+    var wait = Math.min(300000, ms * Math.pow(2, Math.min(retryFails, 8))) * (0.85 + Math.random() * 0.3);
+    retryFails++; retryAt = Date.now() + wait;
+    retryTimer = setTimeout(function () { retryAt = 0; connect(); }, wait);
   }
 
   // Show up in KaraFun's connected list as "KJQV" (then "KJQV 2"… if another screen has it).
@@ -1767,7 +1779,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (client !== c) return;
       var codeNum = e && e.code;
       // 4220 KaraFun app left, 4210 remote disabled, 4221/4403 invalid session
-      if (codeNum === 4220) { setPill("KaraFun app closed. Waiting…", true); setAway(true); setTimeout(function () { try { c.reconnect(); } catch (x) { retryLater(3000); } }, 3000); }
+      if (codeNum === 4220) { setPill("KaraFun app closed. Waiting…", true); setAway(true); var w = Math.min(300000, 3000 * Math.pow(2, Math.min(retryFails, 8))); retryFails++; retryAt = Date.now() + w;   // waits longer each time (up to 5 min)
+        setTimeout(function () { retryAt = 0; if (client !== c) return; try { c.reconnect(); } catch (x) { retryLater(3000); } }, w); }
       else if (codeNum === 4210) { setPill("Remote control is off in KaraFun. Waiting…", true); retryLater(10000); }
       else { setPill("Reconnecting…", true); retryLater(4000); }
     });
@@ -4131,8 +4144,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // If we've been not-Live for 25s, or the page comes back to the front / back online while not Live, connect from scratch.
   var pillLive = false, notLiveSince = 0;
   setInterval(function () {
-    if (DEMO || !code || pillLive || !notLiveSince) return;
-    if (Date.now() - notLiveSince > 25000) { notLiveSince = Date.now(); if (window.console) console.log("KJQV: reconnecting from scratch"); connect(); }
+    if (DEMO || !code || pillLive || !notLiveSince || retryAt > Date.now()) return;   // a backed-off retry is already waiting
+    if (Date.now() - notLiveSince > 25000 && retryFails < 3) { notLiveSince = Date.now(); if (window.console) console.log("KJQV: reconnecting from scratch"); connect(); }
   }, 5000);
   // A phone that slept (or switched apps) can come back with a connection that looks Live but is dead and gets no
   // more updates. So when the page comes back, and every 45s while it's open, ask KaraFun something tiny:
@@ -4140,7 +4153,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var hiddenAt = 0, probing = false;
   function probe(why) {
     if (DEMO || !code || probing || !client || document.visibilityState === "hidden") return;
-    if (!pillLive) { notLiveSince = Date.now(); connect(); return; }
+    if (!pillLive) { if (retryAt <= Date.now() && retryFails < 3) { notLiveSince = Date.now(); connect(); } return; }
     probing = true; var c = client, done = false;
     var fin = function () { done = true; probing = false; };
     try {
@@ -4162,6 +4175,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   document.addEventListener("visibilitychange", wakeCheck); window.addEventListener("online", wakeCheck); window.addEventListener("pageshow", function (e) { if (e.persisted) wakeCheck(); });
   function setPill(text, bad) {
     var nowLive = text === "Live" || /^Equity/.test(text) && pillLive;
+    if (nowLive) retryFails = 0;
     if (!/^Equity/.test(text)) { if (nowLive) notLiveSince = 0; else if (pillLive || !notLiveSince) notLiveSince = Date.now(); pillLive = nowLive; }
     // KJ mode: say plainly whether we're connected to the KaraFun queue (Equity's own message isn't about the connection)
     var kc = $("kjConn");
