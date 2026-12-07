@@ -55,6 +55,35 @@
   body.qrboth.intermission #brand { height: calc((100% - 30vh) * .36); }
   body.qrboth.intermission #brandQr { top: calc((100% - 30vh) * .4); left: 0; right: 0; width: 100%; height: calc((100% - 30vh) * .58); object-position: center; }
   #brand { transform-origin: calc(100% - 22vh) 50%; }
+  /* ---- layout=sides: around KaraFun's lyrics (OBS keys KaraFun's green screen over this) ---- */
+  #sides { display: none; }
+  body.sides, body.sides #view { background: #000 !important; }
+  body.sides #view.safe { inset: 0; }   /* the whole screen: OBS lines it up with KaraFun's output */
+  body.sides #demoTag { left: 50%; transform: translateX(-50%); bottom: .6vh; }
+  body.sides #view::before, body.sides #view::after { display: none !important; }
+  body.sides #top, body.sides #nextWrap, body.sides #applause, body.sides #spot, body.sides #clockFloat, body.sides #eqFlip { display: none !important; }
+  body.sides #sides { display: block; position: absolute; inset: 0; --st: 6vh; pointer-events: none; }
+  body.sides.kftop #sides { --st: 11vh; }   /* KaraFun's scrolling queue runs across the top */
+  #sideL { position: absolute; left: 1.2vw; top: var(--st); width: 17.5vw; display: flex; flex-direction: column; gap: 2vh; }
+  #sideR { position: absolute; right: 1.2vw; top: calc(var(--st) - 1vh); width: 17.5vw; bottom: 30vh; display: flex; flex-direction: column; }
+  .sbox { border: .45vh solid rgb(var(--now)); border-radius: 1.4vh; padding: 1.4vh .8vw 1.6vh; text-align: center; background: rgba(0,0,0,.6); }
+  #sideNext.sbox { border-color: rgb(var(--next)); }
+  .sbox .sl { white-space: nowrap; font-size: 3.7vh; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: rgb(var(--now)); line-height: 1.05; }
+  #sideNext .sl { color: #fff; }
+  .sbox .sn { font-size: 6.2vh; font-weight: 800; text-transform: uppercase; color: rgb(var(--now)); line-height: 1.05; white-space: nowrap; overflow: hidden; }
+  #sideNext .sn { color: rgb(var(--next)); }
+  .sbox .st { font-size: 2.5vh; font-weight: 800; color: #fff; margin-top: .4vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sbox .sa { font-size: 2.3vh; font-weight: 700; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sideR .sh { font-size: 4.2vh; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #ffc27a; text-align: center; padding-bottom: 1.2vh; border-bottom: .4vh solid rgba(255,255,255,.35); }
+  #sideList { flex: 1; min-height: 0; overflow: hidden; }
+  #sideList .sr { padding: 1.1vh 0 1.2vh; border-bottom: .25vh solid rgba(255,255,255,.3); }
+  #sideList .srn { display: flex; align-items: baseline; gap: .5vw; }
+  #sideList .num { font-size: 2.6vh; color: rgba(255,255,255,.6); flex: none; width: auto; text-align: left; }
+  #sideList .who { font-size: 4.6vh; font-weight: 800; text-transform: uppercase; line-height: 1.05; white-space: nowrap; overflow: hidden; flex: 1; max-width: none; padding: 0; margin: 0; }
+  #sideList .what { font-size: 2.4vh; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.sides #brand { top: auto !important; bottom: 2vh; right: 1.2vw; width: 26vh; height: 26vh !important; object-position: bottom right; }
+  body.sides.sideqr #brand { right: auto; left: 1.2vw; width: 24vh; height: 24vh !important; object-position: bottom left; }   /* just a QR code: bottom left */
+  body.sides #brandQr { top: auto !important; bottom: 2vh; left: 1.2vw; right: auto; width: 24vh; height: 24vh !important; object-position: bottom left; }
   /* logosize=<percent>: smaller logo, flush with the right edge, so there is more room between it and the boxes */
   body.logosized:not(.qrboth):not(.intermission) #brand { height: calc(51.8vh * var(--ls)); width: calc(44vh * var(--ls));
     top: calc(51.8vh * (1 - var(--ls)) / 2); right: 2.5vh; transform-origin: calc(100% - 22vh * var(--ls)) 50%; }
@@ -1044,6 +1073,9 @@
     <div id="list"></div>
     <div id="more"></div>
   </div>
+  <!-- layout=overlay: small boxes down the sides, the middle left clear for KaraFun's lyrics (keyed in by OBS) -->
+  <div id="sides" aria-hidden="true"><div id="sideL"><div id="sideNow" class="sbox"></div><div id="sideNext" class="sbox"></div></div>
+    <div id="sideR"><div id="sideComing" class="sh"></div><div id="sideList"></div></div></div>
   <div id="pill">Connecting…</div>
   <div id="menu" class="hidden">
     <button id="btnFull">Full screen</button>
@@ -1133,7 +1165,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var CFG_KEY = "kqv.cfg";
   var cfg = {};
   try { cfg = JSON.parse(load(CFG_KEY) || "{}") || {}; } catch (e) { cfg = {}; }
-  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune"];
+  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop"];
   // A link with any look options replaces the saved look; a bare link (just code=) keeps it.
   // The preview never uses what this device saved.
   if (DEMO || OPTS.some(function (k) { return params.has(k); })) cfg = {};
@@ -3675,6 +3707,45 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     listState = { items: listItems, perCol: singing ? 3 : 6, heroSpecial: !heroItem || isBreakItem(heroItem) };
     $("nextWrap").classList.toggle("hidden", onBreak || comingCount === 0 || (listItems.length === 0 && !singing && !heroItem));
     renderList();
+    if (SIDES) renderSides(singing ? cur : null, heroItem, listItems, onBreak);
+  }
+
+  // ---- Overlay mode (layout=overlay): for OBS setups that key KaraFun's green-screen lyrics over KJQV.
+  // Now Singing and Up Next stacked top left, Coming Up down the right, QR bottom left, logo bottom right,
+  // and the middle left black. kftop=on leaves the top strip clear for KaraFun's own scrolling queue.
+  var SIDES = /^(overlay|sides?)$/i.test(String(cfg.layout || ""));   // layout=overlay (sides still works)
+  if (SIDES) { document.body.classList.add("sides"); if (/^(on|yes|1|true)$/i.test(String(cfg.kftop || ""))) document.body.classList.add("kftop"); }
+  function sideFit(el, max, min) {   // shrink a one-line name until it fits its box
+    var f = max; el.style.fontSize = f + "vh";
+    while (f > min && el.scrollWidth > el.clientWidth + 1) { f -= .2; el.style.fontSize = f.toFixed(1) + "vh"; }
+  }
+  function renderSides(nowIt, nextIt, items, onBreak) {
+    var box = function (el, label, it, open) {
+      if (!it && !open) { el.style.display = "none"; return; }
+      el.style.display = "";
+      var x = it ? info(it) : null, l = x ? line(x) : { big: "You?" };
+      el.innerHTML = '<div class="sl">' + esc(label) + '</div><div class="sn">' + esc(l.big) + "</div>" +
+        (x ? (x.singer && x.title ? '<div class="st">' + esc(x.title) + "</div>" : "") + (x.singer && x.artist ? '<div class="sa">' + esc(x.artist) + "</div>" : "")
+           : '<div class="st">Come sign up!</div>');
+      sideFit(el.querySelector(".sn"), 6.2, 2.6); sideFit(el.querySelector(".sl"), 3.7, 2.2);
+    };
+    var bs = $("brand").getAttribute("src") || ""; document.body.classList.toggle("sideqr", /^data:image\/svg/.test(bs) && !document.body.classList.contains("qrboth"));
+    box($("sideNow"), txt("nowtext", "Now singing"), nowIt, false);
+    box($("sideNext"), txt("nexttext", "Up next"), nextIt, !!nowIt && !nextIt);
+    $("sideComing").textContent = txt("comingtext", "Coming up");
+    var list = $("sideList"), place = (!nextIt || isBreakItem(nextIt)) ? 1 : 2, html = "";
+    var shown = items.slice(0, comingCount || 8);
+    shown.forEach(function (it, i) {
+      var x = info(it), t = shown.length > 1 ? i / (shown.length - 1) : 0;
+      var col = "rgb(" + comingFrom.map(function (c, k) { return Math.round(c + (comingTo[k] - c) * t); }).join(",") + ")";
+      html += '<div class="sr"><div class="srn"><span class="num">' + (isBreakItem(it) ? "" : place++) + '</span><span class="who" style="color:' + col + '">' + esc(line(x).big) +
+        "</span></div>" + (x.singer && x.title ? '<div class="what">' + esc(x.title) + "</div>" : "") + "</div>";
+    });
+    list.innerHTML = html;
+    $("sideR").style.display = shown.length && !onBreak ? "" : "none";
+    var rows = list.querySelectorAll(".sr");   // only as many as fit above the logo
+    for (var i = rows.length - 1; i > 0 && list.scrollHeight > list.clientHeight + 1; i--) rows[i].parentNode.removeChild(rows[i]);
+    list.querySelectorAll(".who").forEach(function (w) { sideFit(w, 4.6, 2.4); });
   }
 
   // ---------------------------------------------------------------- time left
@@ -4590,6 +4661,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["flicker", "Singer flicker", [["", "On"], ["off", "Off"]]],
     ["pulse", "Box pulse", [["", "On"], ["off", "Off"]]],
     ["icons", "Mic and sound bars", [["", "On"], ["off", "Off"]]],
+    ["layout", "Layout", [["", "Full screen"], ["overlay", "Overlay mode: around KaraFun's lyrics (for OBS)"]]],
+    ["kftop", "Overlay mode: room for KaraFun's scrolling queue at the top", [["", "Off"], ["on", "On"]]],
     ["vu", "Sound bars", [["", "By the name"], ["swap", "By the label"], ["off", "Off"]]],
     ["mic", "Mic by NOW SINGING", [["", "Steady"], ["flicker", "Candle flicker"], ["off", "Off"]]],
     ["mics", "Mics by the label", [["", "One"], ["2", "Two"]]],
