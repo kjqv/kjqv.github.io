@@ -62,9 +62,10 @@
   body.sides #demoTag { left: 50%; transform: translateX(-50%); bottom: .6vh; }
   body.sides #view::before, body.sides #view::after { display: none !important; }
   body.sides #top, body.sides #nextWrap, body.sides #applause, body.sides #spot, body.sides #clockFloat, body.sides #eqFlip { display: none !important; }
-  body.sides #sides { display: block; position: absolute; inset: 0; --st: 6vh; --ov: 1; --ol: .72; pointer-events: none; }
-  body.ovsmall #sides { --ov: .78; --ol: .58; }           /* ovsize=small: everything smaller */
-  body.olsmall #sides { --ol: .56; } body.ovsmall.olsmall #sides { --ol: .46; }   /* ovlist=small: just Coming Up smaller */
+  body.sides { --ov: 1; --ol: .72; }
+  body.sides #sides { display: block; position: absolute; inset: 0; --st: 6vh; pointer-events: none; }
+  body.ovsmall { --ov: .78; --ol: .58; }           /* ovsize=small: everything smaller */
+  body.olsmall { --ol: .56; } body.ovsmall.olsmall { --ol: .46; }   /* ovlist=small: just Coming Up smaller */
   body.oloff #sideR { display: none !important; }        /* ovlist=off: no Coming Up */
   body.sides.kftop #sides { --st: 11vh; }   /* KaraFun's scrolling queue runs across the top */
   #sideL { position: absolute; left: 1.2vw; top: var(--st); width: calc(17.5vw * var(--ov)); display: flex; flex-direction: column; gap: 2vh; }
@@ -84,9 +85,11 @@
   #sideList .num { font-size: calc(var(--ol) * 2.6vh); color: rgba(255,255,255,.6); flex: none; width: auto; text-align: left; }
   #sideList .who { text-overflow: clip !important; font-size: calc(var(--ol) * 3.4vh); font-weight: 800; text-transform: uppercase; line-height: 1.05; white-space: nowrap; overflow: hidden; min-width: 0; flex: 1; max-width: none; padding: 0; margin: 0; }
   #sideList .what { font-size: calc(var(--ol) * 1.9vh); margin-top: .1vh; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.sides #brand { top: auto !important; bottom: 2vh; right: 1.2vw; width: 26vh; height: 26vh !important; object-position: bottom right; }
-  body.sides.sideqr #brand { right: auto; left: 1.2vw; width: 24vh; height: 24vh !important; object-position: bottom left; }   /* just a QR code: bottom left */
-  body.sides #brandQr { top: auto !important; bottom: 2vh; left: 1.2vw; right: auto; width: 24vh; height: 24vh !important; object-position: bottom left; }
+  /* logo bottom right, as wide as Coming Up, flipping around its own middle */
+  body.sides #brand { top: auto !important; bottom: 2vh; right: 1.2vw; width: 26vh !important; height: 26vh !important; object-position: center; transform-origin: 50% 50% !important; }
+  /* QR code: smaller, centered under the Now Singing / Up Next column */
+  body.sides #brandQr, body.sides.sideqr #brand { top: auto !important; bottom: 3vh; right: auto; width: 17vh !important; height: 17vh !important; object-position: center;
+    left: calc(1.2vw + (17.5vw * var(--ov) - 17vh) / 2); }
   /* logosize=<percent>: smaller logo, flush with the right edge, so there is more room between it and the boxes */
   body.logosized:not(.qrboth):not(.intermission) #brand { height: calc(51.8vh * var(--ls)); width: calc(44vh * var(--ls));
     top: calc(51.8vh * (1 - var(--ls)) / 2); right: 2.5vh; transform-origin: calc(100% - 22vh * var(--ls)) 50%; }
