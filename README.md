@@ -122,21 +122,32 @@ Open your usual link on your phone with `&kj=on` added (or `&kj=on&kjcontrols=on
 **Photos on the KaraFun screen: not possible.** KaraFun only accepts photos sent from its own web remote page (guests tap 📷 there), and KaraFun decides how big they show and for how long. It won't take them from other sites like KJQV, so KJ mode can't send photos to the screen. (The signup-sheet photo above is only read for names; it never goes on screen.)
 
 <details>
-<summary><b>HeadRush VX5 key presets <i>(tested live at the bar: works great)</i></b></summary>
+<summary><b>Auto-Tune key presets: HeadRush VX5, TASCAM TA-1VP</b></summary>
 
-The VX5 can't be told a key over USB, but since firmware 1.3 a computer can switch its presets. So save one preset per key, and KJ mode loads the right one when each song starts, or when you change the key of the song that's on. With `vx5=100` (Options → *KJ view: VX5 key presets*), the presets are:
+None of these units can be told a key directly, but they all switch presets over MIDI. So you save one preset per key, and KJ mode loads the right one when each song starts, or when you change the key of the song that's on. Pick your unit in Options → *KJ view: Auto-Tune unit* (`tune=`), and where its presets start in *KJ view: Auto-Tune key presets* (`vx5=`). The layout is the same on every unit, counting from the first preset:
 
-| Presets | Key (as the VX5 names it) | Scale |
+| Preset | Key | Scale |
 |---|---|---|
-| 100–111 | C, C#/Db, D, D#/Eb, E, F, F#/Gb, G, G#/Ab, A, A#/Bb, B | Major |
-| 112–123 | the same 12, in the same order | Minor |
-| 124 | (any) | Chromatic, for songs KaraFun has no key for |
+| first + 0 … 11 | C, C#/Db, D, D#/Eb, E, F, F#/Gb, G, G#/Ab, A, A#/Bb, B | Major |
+| first + 12 … 23 | the same 12, in the same order | Minor |
+| first + 24 | (any) | Chromatic, for songs KaraFun has no key for |
 
-`vx5=1` uses presets 1–25 instead.
+**Running it:** open KJ mode on the computer the unit is connected to, in **Chrome or Edge** (browsers on iPhone and iPad can't talk to MIDI gear), for example `?code=YOURCODE&kj=on&keys=sharp&vx5=100`. Leave the controls off there so your phone stays the remote. Tap the connection dot, then **MIDI**: it asks for permission, lists what it can see and which device gets the presets (tap a different one to switch), and **Send test preset** loads the one for the song that's on. The connection dot then shows e.g. *VX5: preset 117 (Fm)*. KJQV only sends a preset number (MIDI channel 1), so each unit shows keys its own way, whatever KJQV's sharps/flats setting is.
 
-**Setting up the presets on the VX5:** for each slot, load it, press **Key** and set the note and scale, make sure **AutoTune** is on (it's saved with each preset), then hold the Preset/Edit knob and choose **Save**. Empty slots work fine as a starting point. Keep Speed, Humanize and Range the same on every slot; leave the VX5's **FX** off if your board does the effects. Renaming each preset to its key (*C*, *F#m*…) lets you check the pedal at a glance.
+#### HeadRush VX5 *(tested live at the bar: works great)*
 
-**Running it:** open KJ mode on the laptop the VX5 is plugged into by USB, in **Chrome or Edge** (browsers on iPhone and iPad can't talk to MIDI gear), for example `?code=YOURCODE&kj=on&keys=sharp&vx5=100`. Leave the controls off there so your phone stays the remote. Allow MIDI when the browser asks. If it never asks, tap the connection dot, then **MIDI**: it asks for permission, lists the MIDI devices it can see, says whether it found the VX5, and has a **Send test preset** button. The connection dot's details show *VX5: preset 117 (Fm)*, or what's wrong. KJQV only sends a preset number on MIDI channel 1, so the pedal shows keys its own way (*F#/Gb*) whatever KJQV's sharps/flats setting is.
+`tune=vx5` (the default) and `vx5=100`: presets **100–124** (100 = C major, 112 = C minor, 117 = F minor, 124 = chromatic). Needs VX5 firmware 1.3+, plugged in by USB.
+
+For each slot: load it, press **Key** and set the note and scale, make sure **AutoTune** is on (it's saved with each preset), then hold the Preset/Edit knob and choose **Save**. Empty slots work fine as a starting point. Keep Speed, Humanize and Range the same on every slot; leave the VX5's **FX** off if your board does the effects. Renaming each preset to its key (*C*, *F#m*…) lets you check the pedal at a glance. The VX5 names black keys both ways (*F#/Gb*).
+
+#### TASCAM TA-1VP *(not tested yet)*
+
+`tune=ta1vp&vx5=11`: presets **11–35** (11 = C major, 23 = C minor, 35 = chromatic). The TA-1VP holds 35 presets, all factory ones to begin with, so this keeps 1–10 and replaces 11–35.
+
+- **Connecting:** the TA-1VP has no USB, so you need a **USB-MIDI cable** (about $20–40): its MIDI OUT plug goes into the TA-1VP's **MIDI IN**, its USB end into the computer. In KJQV's MIDI check, tap the cable's name in the list.
+- **On the TA-1VP:** SETUP, then PAGE to the **MIDI Channel** page: set **MIDI Prog Change** to **ON** and the channel to **OMNI**.
+- **Each preset:** press **SCALE** and turn the Data Knob to the scale (the TA-1VP has all 25 built in: chromatic, 12 major, 12 minor), set Speed and the rest the same on every one, then press **SAVE**, name it, press SAVE again, choose the location with the Data Knob, and press SAVE to confirm. A TA-1VP preset keeps only the scale it was saved with.
+- **First test:** play a song in C. If the TA-1VP lands on 10 or 12 instead of 11, tell me and I'll shift the numbering.
 
 </details>
 
