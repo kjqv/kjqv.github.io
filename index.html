@@ -370,6 +370,13 @@
   #kjWarnMsg { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45;
     background: rgba(255,207,90,.1); border: 1px solid rgba(255,207,90,.4); color: rgba(255,255,255,.85); }
   #kjWarnMsg b { color: #ffcf5a; } body.kjwarn #kjWarnMsg { display: block; }
+  #kjRole { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45;
+    background: rgba(255,159,67,.14); border: 1px solid rgba(255,159,67,.55); color: rgba(255,255,255,.9); }
+  #kjRole b { color: #ffb066; } body.kjparticipant #kjRole { display: block; }
+  #kjUpd { display: none; margin-top: 10px; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.8); }
+  body.kjupdate #kjUpd { display: block; } body.kjparticipant #kjUpd { display: none; }
+  #kjUpd button { margin-left: 6px; padding: 4px 10px; font-size: 13px; font-weight: 700; border-radius: 8px; border: 1px solid #39ff6a; background: none; color: #6dff9a; }
   #kjPage header .hb { display: flex; gap: 5px; align-items: center; flex: none; }
   #kjPage header #kjOpts { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; color: #fff; }
   #kjPage .st { font-size: 13px; opacity: .7; margin-top: 4px; }
@@ -386,6 +393,7 @@
   #kjPage .r { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
   /* rearrange (with KJ controls on): tap ⇅ Rearrange, then drag rows; Done turns it off */
   #kjPage .sec.qh { display: flex; align-items: center; gap: 6px; }
+  #kjCount { letter-spacing: .02em; font-weight: 600; text-transform: none; }
   /* moving one signup: press and hold it, drag it, then confirm */
   body.kjmoving #kjQueue .r.moving { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; cursor: grab;
     background: rgba(255,255,255,.07); border: 2px solid #fff; border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,.55); position: relative; z-index: 3; }
@@ -454,7 +462,8 @@
   #kjPage .now .rt { flex-direction: row; align-items: center; gap: 8px; }   /* time left and key on the name's line */
   #kjPage .now .what { margin-top: 0; display: flex; align-items: center; gap: 8px; min-width: 0; }
   #kjPage .now .what .st { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #kjPage .now .what .kr { flex: none; }
+  #kjPage .now .what .kr { flex: none; margin-left: auto; }
+  #kjPage .now .what .st { flex: 1; }
   #kjPage .now .kbar { margin-top: 7px; }
   #kjPage .now .kbar { height: 4px; border-radius: 2px; background: rgba(57,217,122,.16); margin-top: 10px; overflow: hidden; }
   #kjPage .now .kbar i { display: block; height: 100%; width: 0; background: #4dff95; border-radius: 2px; transition: width 1s linear; }
@@ -465,6 +474,8 @@
   @keyframes kjname { 0%, 100% { color: #ffcf5a; } 50% { color: #4dff95; opacity: .55; } }
   @keyframes kjend { 0%, 100% { border-color: rgba(255,207,90,.9); background: rgba(255,207,90,.12); } 50% { border-color: rgba(255,207,90,.25); background: rgba(57,217,122,.07); } }
   #kjLeft { flex: none; font-size: 15px; font-weight: 700; color: #4dff95; font-variant-numeric: tabular-nums; }
+  #kjLeft.idle { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.5);
+    padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); }
   #kjPage .ke { flex: none; font-size: 14px; opacity: .7; font-variant-numeric: tabular-nums; }
   #kjCtrls { position: relative; }
   #kjCtrls { display: none; }
@@ -495,12 +506,26 @@
   #kjPage .b.key.dn { background: rgba(255,150,40,.2); color: #ffa040; }   /* moved lower: orange */
   #kjPage .b.key.up { background: rgba(255,80,190,.2); color: #ff6fcf; }    /* moved higher: pink */
   #kjSheet .kdn { color: #ffa040; } #kjSheet .kup { color: #ff6fcf; }
-  #kjPage .b.at { background: #39ff6a; color: #052b10; box-shadow: 0 0 8px rgba(57,255,106,.6); }
+  #kjPage .b.at { background: #39ff6a; color: #052b10; box-shadow: none; }
   #kjPage [data-edit] { cursor: pointer; }
   #kjSheetBg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 9100; }
   #kjSheet { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9200; background: #1a1830; border-radius: 16px 16px 0 0;
     padding: 16px 18px 22px; max-width: 640px; margin: 0 auto; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
   body.kjsheet #kjSheet, body.kjsheet #kjSheetBg { display: block; }
+  #kjMidi { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9200; background: #1a1830; border-radius: 16px 16px 0 0;
+    padding: 16px 18px 22px; max-width: 640px; margin: 0 auto; box-shadow: 0 -10px 30px rgba(0,0,0,.5); font-size: 15px; line-height: 1.45; }
+  body.kjmidi #kjMidi, body.kjmidi #kjSheetBg { display: block; }
+  #kjMidi .sh { font-size: 12px; font-weight: 800; letter-spacing: .12em; opacity: .55; }
+  #kjMidiSt { margin: 8px 0; font-weight: 700; } #kjMidiSt.ok { color: #6dff9a; } #kjMidiSt.bad { color: #ff7b7b; } #kjMidiSt.wait { color: #ffcf5a; }
+  #kjMidiList div { padding: 6px 10px; margin: 4px 0; border-radius: 8px; background: rgba(255,255,255,.06); }
+  #kjMidiList div.hit { background: rgba(57,255,106,.15); color: #6dff9a; font-weight: 700; }
+  #kjMidi .note { font-size: 13px; opacity: .75; margin: 8px 0; } #kjMidi .note:empty { display: none; }
+  #kjMidi .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  #kjMidi .acts button { flex: 1; padding: 10px; font-size: 14px; font-weight: 700; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #fff; }
+  #kjMidi .acts button.go { background: #39ff6a; color: #052b10; border-color: #39ff6a; }
+  #kjMidi .acts button:disabled { opacity: .3; }
+  #kjMidiBtn { flex: none; order: 2; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: #fff; }
+  #kjVx { cursor: pointer; }
   #kjSheet .sh { font-size: 12px; font-weight: 800; letter-spacing: .12em; opacity: .55; }
   #kjSheetT { font-size: 16px; font-weight: 700; margin: 4px 0 12px; }
   #kjSheet .f { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 15px; }
@@ -691,7 +716,8 @@
   #kjPage .b.ex { background: rgba(255,80,160,.18); color: #ff7ac0; }
   #kjPage .cnt { display: inline-block; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px; border-radius: 10px; vertical-align: 3px;
     font-size: 12px; line-height: 20px; text-align: center; font-weight: 800; letter-spacing: 0; text-transform: none; color: #fff; background: rgba(255,255,255,.14); }
-  #kjPage .pips { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: 2px; font-size: 11px; font-weight: 800; align-items: center; }
+  #kjPage .pips { display: inline-flex; gap: 3px; margin-left: 5px; vertical-align: 2px; font-size: 11px; font-weight: 800; align-items: center; }
+  #kjPage .dsep { display: inline-block; width: 1.5px; height: .8em; margin: 0 .45em; vertical-align: -.05em; background: currentColor; opacity: .35; border-radius: 1px; }
   #kjPage .pips em { font-style: normal; font-size: 10px; font-weight: 800; line-height: 1; padding: 1px 5px; border: 1.5px solid currentColor; border-radius: 8px; }
   #kjPage .pips i { display: block; width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid currentColor; background: none; }   /* dots, so two of them never look like a pause sign */
   #kjPage .r.ban .cnt { text-decoration: none; }
@@ -913,8 +939,10 @@
   <header><div class="hd"><div class="t"><span class="nm">KJQV</span><button id="kjWarn" aria-label="About experimental features" title="Experimental">⚠️</button><button id="kjKeyBtn" aria-label="Claude API key" title="Claude API key"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3M18 5l2 2"/></svg></button><button id="kjDot" aria-label="Connection details" title="Connection"></button><button id="kjCmdBtn" aria-label="Quick actions" title="Quick actions"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
     </div>
     <div class="hb"><div id="kjCtrls"><div class="btns"><button id="kjScanBtn" aria-label="Add signups from a photo of the sheet" title="Signup sheet: add from a photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></button><button id="kjPlay" aria-label="Play or pause" title="Play / pause"></button><button id="kjRestart" aria-label="Restart song" title="Restart song (tap twice)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button><button id="kjSkip" aria-label="Skip song" title="Skip song (tap twice)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg></button><span id="kjArmMsg"></span></div></div><button id="kjOpts" aria-label="Options" title="Options"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
-<div id="kjInfo" class="st"><span id="kjConn" class="wait">○ Connecting to KaraFun…</span><span id="kjCtlSep"></span><span id="kjCtl"></span><span id="kjVx"></span><button id="kjSwitch" title="Log out of this KaraFun code">Log out</button></div>
+<div id="kjInfo" class="st"><span id="kjConn" class="wait">○ Connecting to KaraFun…</span><span id="kjCtlSep"></span><span id="kjCtl"></span><span id="kjVx"></span><button id="kjMidiBtn" title="Check MIDI (VX5)">MIDI</button><button id="kjSwitch" title="Log out of this KaraFun code">Log out</button></div>
   <div id="kjWarnMsg"><b>⚠️ Experimental.</b> The controls change your real KaraFun queue. They need KJ mode to be an admin in KaraFun (tap the dot for its name).</div>
+  <div id="kjUpd">New KJQV version ready. Reloading reconnects to KaraFun, so you'll need to make <b>KJQV KJ</b> an admin again. <button id="kjUpdGo">Update now</button></div>
+  <div id="kjRole"><b>Participant mode only.</b> KaraFun won't let KJQV add, move or remove songs, or skip and pause. In KaraFun: <b>Remote Control → Participants</b> → make <b id="kjRoleName">KJQV KJ</b> an admin. This goes away by itself once it is.</div>
   <div id="kjAlert"><b>Banned song signed up</b><div id="kjBanList"></div></div>
   <div id="kjDeleted"></div>
   <div id="kjCmd"><div class="cmdrow"><input id="kjCmdIn" type="text" placeholder="make Ember next · skip · Priya key down 2…" autocomplete="off" enterkeyhint="go"></div>
@@ -949,6 +977,10 @@
     <div class="note ctl">Name, key and tempo change the signup in KaraFun; locked vocal levels are set each time this singer's song starts (experimental).</div>
     <div class="note noctl">Turn on KJ controls in Options to change the name, key or tempo here.</div>
     <div class="acts"><button id="kjSheetRemove" class="ctl" title="Remove from the queue">Remove</button><button id="kjSheetCancel">Cancel</button><button id="kjSheetSave">Save</button></div></div>
+  <div id="kjMidi"><div class="sh">MIDI CHECK</div>
+    <div id="kjMidiSt"></div><div id="kjMidiList"></div>
+    <div class="note" id="kjMidiHelp"></div>
+    <div class="acts"><button id="kjMidiTest">Send test preset</button><button id="kjMidiAsk" class="go">Ask for permission</button><button id="kjMidiX">Close</button></div></div>
   <div id="kjNightBox"><div id="kjNightHead" role="button"></div><div id="kjNightList"></div></div>
   <div id="kjActBox"><div id="kjActHead" role="button"></div><div id="kjActList"></div></div>
   <div id="kjMissBox"><div id="kjMissHead" role="button"></div><div id="kjMissList"></div></div>
@@ -1677,6 +1709,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     showQueueControl();
   }
   function showQueueControl() {
+    // KJ mode: a plain warning on the page while KaraFun only has us as a participant
+    document.body.classList.toggle("kjparticipant", !!(KJ && !DEMO && wantsQueueControl() && canManage === false));
+    if ($("kjRoleName")) $("kjRoleName").textContent = myName || "KJQV KJ";
     var el = $("kjCtl"); if (!el) return;
     if (!wantsQueueControl()) { el.textContent = ""; el.className = ""; if ($("kjCtlSep")) $("kjCtlSep").textContent = ""; return; }
     if (DEMO) { if ($("kjCtlSep")) $("kjCtlSep").textContent = " · "; el.className = ""; el.textContent = KJ ? "Controls: preview only" : "Queue control: preview only"; return; }
@@ -1702,7 +1737,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var role = String(findKey(r, "role") || "").toUpperCase(), mq = findKey(r, "manageQueue"), mp = findKey(r, "managePlayback");
       var need = KJ ? mp : mq;   // KJ mode's buttons are mostly playback; Equity moves songs in the queue
       if (/ADMIN/.test(role) || need === true || (need === undefined && (mq === true || mp === true))) setCanManage(true, "permissions");
-      else if (need === false) setCanManage(false, "permissions");
+      else if (need === false || /PARTICIPANT|GUEST|USER/.test(role)) setCanManage(false, "permissions");
       else permGaveUp();
     }, function () { permGaveUp(); });
   }
@@ -1985,7 +2020,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var played = (tPlayedMs + (tSince ? now - tSince : 0)) / 1000, leftS = curDur - played;
         txt2 = mss(leftS) + " left"; frac = Math.min(1, Math.max(0, played / curDur)); ending = leftS <= curDur * 0.1;   // last 10% of the song
       } else if (cur && !playing && !isBreakItem(cur)) txt2 = "Not playing yet";
-      el.textContent = txt2;
+      el.textContent = txt2; el.classList.toggle("idle", txt2 === "Not playing yet");
       if ($("kjBar")) $("kjBar").style.width = (frac * 100).toFixed(1) + "%";
       if ($("kjNowCard")) $("kjNowCard").classList.toggle("ending", ending);
     }
@@ -2119,7 +2154,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function kjATCarry() {
     if (!kjATPending) return;
     queue.forEach(function (it) {
-      if (kjATPending && songIdOf(it) === kjATPending.sid && nameKey(info(it).singer) === kjATPending.name) { kjAT[it.id] = 1; kjATPending = null; saveAT(); }
+      if (kjATPending && String(songIdOf(it)) === String(kjATPending.sid) && nameKey(info(it).singer) === kjATPending.name) { kjAT[it.id] = 1; kjATPending = null; saveAT(); }
     });
   }
   function saveAT() {   // keep only flags for songs still in the queue
@@ -2208,18 +2243,63 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return { slot: vx5Start + i + (minor ? 12 : 0), name: SHARPS[i] + (minor ? "m" : "") };
   }
   function vx5Show(t, bad) { var el = $("kjVx"); if (!el) return; el.textContent = t || ""; el.className = bad ? "bad" : t ? "ok" : ""; }
+  var VX5_RX = /vx5|headrush|auto-?tune/i, midiAcc = null;
+  function vx5Use(acc) {   // pick the VX5 from the MIDI devices, again whenever one is plugged in or out
+    midiAcc = acc;
+    function pick() {
+      vx5Out = null;
+      acc.outputs.forEach(function (o) { if (!vx5Out && VX5_RX.test(o.name || "")) vx5Out = o; });
+      vx5Sent = null;
+      if (vx5Start && !DEMO) { if (!vx5Out) vx5Show("VX5 not found: plug it in by USB", true); else { vx5Show("VX5 connected"); vx5Sync(); } }
+      if (document.body.classList.contains("kjmidi")) midiDraw();
+    }
+    acc.onstatechange = pick; pick();
+  }
   function vx5Connect() {
     if (!KJ || !vx5Start || DEMO) return;
     if (!navigator.requestMIDIAccess) { vx5Show("VX5: needs Chrome or Edge on a computer", true); return; }
-    navigator.requestMIDIAccess({ sysex: false }).then(function (acc) {
-      function pick() {
-        vx5Out = null;
-        acc.outputs.forEach(function (o) { if (!vx5Out && /vx5|headrush|auto-?tune/i.test(o.name || "")) vx5Out = o; });
-        vx5Sent = null;
-        if (!vx5Out) vx5Show("VX5 not found: plug it in by USB", true); else { vx5Show("VX5 connected"); vx5Sync(); }
-      }
-      acc.onstatechange = pick; pick();
-    }, function () { vx5Show("VX5: MIDI was blocked (allow it in the browser)", true); });
+    navigator.requestMIDIAccess({ sysex: false }).then(vx5Use, function () { vx5Show("VX5: MIDI was blocked (tap MIDI to fix)", true); });
+  }
+  // MIDI check: the browser only shows its permission pop-up after a tap, so this button asks for it
+  // and lists what it can see.
+  function midiSt(t, cls) { var el = $("kjMidiSt"); el.textContent = t; el.className = cls || ""; }
+  function midiHelp(h) { $("kjMidiHelp").innerHTML = h || ""; }
+  var BLOCKED_HELP = "To allow it: click the icon at the left of the address bar → <b>Site settings</b> → <b>MIDI devices</b> → <b>Allow</b>, reload, then tap MIDI again. In Brave, also turn <b>Shields</b> off for this site.";
+  function midiDraw() {
+    var outs = [], ins = 0;
+    midiAcc.outputs.forEach(function (o) { outs.push(o); }); midiAcc.inputs.forEach(function () { ins++; });
+    $("kjMidiList").innerHTML = outs.map(function (o) { var hit = VX5_RX.test(o.name || ""); return '<div' + (hit ? ' class="hit"' : "") + ">" + (hit ? "✓ " : "") + esc(o.name || "Unnamed device") + (o.manufacturer ? ' <span style="opacity:.6">· ' + esc(o.manufacturer) + "</span>" : "") + "</div>"; }).join("");
+    if (!outs.length) { midiSt("MIDI allowed, but no devices found", "wait"); midiHelp("Plug the VX5 in by USB and switch it on. It shows up here as soon as the computer sees it."); }
+    else if (vx5Out) { midiSt("MIDI allowed · VX5 found", "ok"); midiHelp(vx5Start ? "Each song's key loads its preset (" + vx5Start + "–" + (vx5Start + 24) + "). <b>Send test preset</b> loads the one for the song that's on now." : "To switch presets by key, turn on <b>KJ view: VX5 key presets</b> in Options."); }
+    else { midiSt("MIDI allowed · " + outs.length + " device" + (outs.length > 1 ? "s" : "") + ", but no VX5", "wait"); midiHelp("KJQV looks for a device named VX5, HeadRush or Auto-Tune. If yours is listed under another name, tell me what it says."); }
+    if (ins && !outs.length) midiHelp("Found " + ins + " MIDI input" + (ins > 1 ? "s" : "") + " but nothing KJQV can send to. Plug the VX5 in by USB and switch it on.");
+    $("kjMidiAsk").textContent = "Check again";
+    $("kjMidiTest").disabled = !(vx5Out && vx5Start && current && !isBreakItem(current));
+  }
+  function midiCheck(ask) {
+    $("kjMidiList").innerHTML = ""; $("kjMidiTest").disabled = true; $("kjMidiAsk").textContent = "Ask for permission";
+    if (!navigator.requestMIDIAccess) { midiSt("This browser can't use MIDI", "bad"); midiHelp("Use <b>Chrome</b> or <b>Edge</b> on a computer with the VX5 plugged in. Browsers on iPhone and iPad can't talk to MIDI gear."); $("kjMidiAsk").disabled = true; return; }
+    $("kjMidiAsk").disabled = false;
+    var go = function () {
+      midiSt("Asking for MIDI permission… look for a pop-up near the address bar", "wait"); midiHelp("");
+      navigator.requestMIDIAccess({ sysex: false }).then(function (acc) { vx5Use(acc); midiDraw(); },
+        function (e) { midiSt("MIDI was blocked" + (e && e.name && e.name !== "SecurityError" ? " (" + e.name + ")" : ""), "bad"); midiHelp(BLOCKED_HELP); $("kjMidiAsk").textContent = "Try again"; });
+    };
+    if (ask) return go();
+    // Just opened: say where things stand without popping anything up until they tap
+    var q = navigator.permissions && navigator.permissions.query ? navigator.permissions.query({ name: "midi" }) : Promise.reject();
+    q.then(function (p) {
+      if (p.state === "granted") go();
+      else if (p.state === "denied") { midiSt("MIDI is blocked for this site", "bad"); midiHelp(BLOCKED_HELP); }
+      else { midiSt("MIDI hasn't been allowed yet", "wait"); midiHelp("Tap <b>Ask for permission</b>, then choose <b>Allow</b> in the pop-up."); }
+    }, function () { midiSt("Tap Ask for permission to check MIDI", "wait"); midiHelp(""); });
+  }
+  function midiOpen() { document.body.classList.add("kjmidi"); midiCheck(false); }
+  function midiClose() { document.body.classList.remove("kjmidi"); }
+  if (KJ) {
+    $("kjMidiBtn").onclick = midiOpen; $("kjVx").onclick = midiOpen; $("kjMidiX").onclick = midiClose;
+    $("kjMidiAsk").onclick = function () { midiCheck(true); };
+    $("kjMidiTest").onclick = function () { vx5Sent = null; vx5Sync(); midiSt($("kjVx").textContent || "Sent", /couldn/.test($("kjVx").textContent) ? "bad" : "ok"); };
   }
   function vx5Sync() {
     if (!KJ || !vx5Start) return;
@@ -2903,7 +2983,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var prompt = "You control a karaoke queue for the KJ. Now singing: " + (current ? who(current) : "nobody") + ".\nUp next, in order:\n" + (list || "(empty)") +
       "\n\nThe KJ typed: \"" + t + "\"\nReply with only JSON: {\"actions\":[...]} using these, by id: " +
       '{"do":"move","id":"…","to":N} (N = new spot, 1 = next up), {"do":"remove","id":"…"}, {"do":"skip"}, {"do":"pause"}, {"do":"play"}, {"do":"restart"}, ' +
-      '{"do":"opts","id":"…","pitch":-6..6} (key steps from original), {"do":"opts","id":"…","tempo":-50..50}. If it\'s unclear or impossible, reply {"actions":[],"say":"why"}.';
+      '{"do":"opts","id":"…","pitch":-6..6} (key steps from original), {"do":"opts","id":"…","tempo":-50..50}, ' +
+      '{"do":"add","singer":"…","title":"…","artist":"…","where":"last"|"next"|N,"at":true|false} (a new signup; at = they want autotune; keep duet names together like "Bowser & Tony"; artist "" if not given). If it\'s unclear or impossible, reply {"actions":[],"say":"why"}.';
     return fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": scanKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
@@ -2918,6 +2999,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (x.do === "move" && it) return { do: "move", id: it.id, to: (x.to || 1) - 1, text: "Move " + who(it) + " to #" + (x.to || 1) };
         if (x.do === "remove" && it) return { do: "remove", id: it.id, text: "Remove " + who(it) };
         if (x.do === "opts" && it) return { do: "opts", id: it.id, pitch: x.pitch, tempo: x.tempo, text: who(it) + ": " + (x.pitch !== undefined ? "key " + (x.pitch ? signed(x.pitch) : "original") : "tempo " + (x.tempo ? signed(x.tempo) + "%" : "normal")) };
+        if (x.do === "add" && x.singer && x.title) return { do: "add", find: true, singer: tidyName(x.singer), title: String(x.title), artist: String(x.artist || ""), where: x.where === "next" ? "next" : +x.where > 0 ? +x.where : "last", at: !!x.at };
         if (/^(skip|pause|play|restart)$/.test(x.do)) return { do: x.do, text: x.do.charAt(0).toUpperCase() + x.do.slice(1) + " " + who(current) };
         return null;
       }).filter(Boolean);
@@ -2939,22 +3021,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function kjParseAdd(t) {
     t = String(t || "").trim().replace(/[.!?]+$/, "");
     var m = t.match(/^(?:add|sign up|signup|put up|put)\s+(.+?)\s+(?:singing|doing|to sing|sings|with|for|on)\s+(.+)$/i) ||
-      t.match(/^(?:let |have )?(.+?)\s+(?:wants to sing|wants to do|would like to sing|would like|wants|is gonna sing|is going to sing|will sing|is singing|is doing|sings|requested|requests)\s+(.+)$/i);
+      t.match(/^(?:let |have )?(.+?)\s+(?:wants? to sing|wants? to do|wanna sing|wanna do|would like to sing|would like|wants?|(?:is|are) gonna (?:sing|do)|(?:is|are) going to (?:sing|do)|will sing|(?:is|are) singing|(?:is|are) doing|sings?|requested|requests?)\s+(.+)$/i);
     if (!m) return null;
-    var song = m[2], where = "last", w;
+    var song = m[2], where = "last", w, at = false;
+    // "with autotune", "w/ AT", "+ auto-tune", "autotune on": flag the new signup for autotune
+    // (a bare "at" is a spot, "at 2", so the short form only counts in capitals after with / w/ / +)
+    var ATX = /\s*(?:,\s*)?(?:(?:with|w\/|and|plus|\+)\s+)?auto[\s-]?tune(?:\s+on)?\s*/i, ATS = /\s*(?:with|w\/|\+)\s*AT\b\s*/;
+    [ATX, ATS].forEach(function (rx) { if (rx.test(song)) { at = true; song = song.replace(rx, " ").replace(/\s+/g, " ").trim(); } });
     if (/^(?:up )?(?:nex|next|first|last)$/i.test(song.trim())) return null;   // "Mike wants to sing next" is a move, not a song
     if ((w = song.match(/\s+(?:up nex|up next|nex|next|first|to the top|at the top)$/i))) { where = "next"; song = song.slice(0, w.index); }
     else if ((w = song.match(/\s+(?:last|at the end|to the end|at the bottom)$/i))) { song = song.slice(0, w.index); }
     else if ((w = song.match(/\s+(?:at|to|in)\s+(?:#|number |spot |position )?(\d+)(?:st|nd|rd|th)?$/i))) { where = Math.max(1, +w[1]); song = song.slice(0, w.index); }
     var by = song.match(/^(.+?)\s+by\s+(.+)$/i), title = by ? by[1] : song, artist = by ? by[2].replace(/^the\s+/i, "") : "";
     title = title.replace(/^["“']|["”']$/g, "").trim(); if (!title) return null;
-    var singer = tidyName(m[1].replace(/\b\w/g, function (c) { return c.toUpperCase(); }));
-    return { do: "add", singer: singer, title: title, artist: artist, where: where };
+    var singer = tidyName(m[1].replace(/\s+and\s+/gi, " & ").replace(/\b\w/g, function (c) { return c.toUpperCase(); }));
+    return { do: "add", singer: singer, title: title, artist: artist, where: where, at: at };
   }
   function kjAddPick(a, i) {
     var m = a.alts[i]; a.pick = i; a.songId = m.songId; a.mt = m;
     var rest = kjRest().length, wh = a.where === "next" ? "next" : a.where === "last" ? "at the end (#" + (rest + 1) + ")" : "at #" + Math.min(a.where, rest + 1);
-    a.text = "Add " + a.singer + " · " + (m.fav ? "★ " : "") + m.title + (m.artist ? " - " + m.artist : "") + (m.comm ? " (community)" : "") + ", " + wh;
+    a.text = "Add " + a.singer + " · " + (m.fav ? "★ " : "") + m.title + (m.artist ? " - " + m.artist : "") + (m.comm ? " (community)" : "") + ", " + wh + (a.at ? " + AUTOTUNE" : "");
   }
   function kjAdd(a) {
     var m = a.mt, ty = m.type || 1; if (ty === 1) { if (m.key) keyCache[m.songId] = m.key; if (m.duration) durCache[m.songId] = m.duration; }
@@ -2965,9 +3051,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (DEMO) {
       var it = { id: "add" + Date.now(), song: { id: { type: ty, id: m.songId }, title: m.title, artist: m.artist, options: { singer: a.singer } } };
       if (idx < 0) queue.push(it); else queue.splice(off + idx, 0, it);
+      if (a.at) { kjAT[it.id] = 1; saveAT(); }
       kjLog(txt, undefined, keys); render(); return;
     }
-    var req = { song: { type: ty, id: m.songId }, options: { singer: a.singer } };   // type 2 = a community track if (idx >= 0) req.position = off + idx;
+    var req = { song: { type: ty, id: m.songId }, options: { singer: a.singer } };   // type 2 = a community track
+    if (idx >= 0) req.position = off + idx;
+    if (a.at) kjATPending = { sid: m.songId, name: nameKey(a.singer) };
     kjLog(txt, kjSend("remote.AddToQueueRequest", req, "adding " + a.singer), keys);
   }
   // The color of an action, matching the rest of KJ mode: up/next green, down/last/remove red,
@@ -2985,6 +3074,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return N;
   }
   function kjCmdShow(html) { $("kjCmdOut").innerHTML = html; }
+  // "add Ember singing Goodbye Earl by the Chicks next": find it in KaraFun's catalog first, then show the usual Do it check
+  function kjAddFind(add, show) {
+    kjCmdShow('<div class="cp">Looking up “' + esc(add.title) + "” in KaraFun…</div>");
+    var row = { title: add.title, artist: add.artist };
+    // no "by": if the words together find nothing, try the last few words as the artist ("goodbye earl the chicks")
+    var tryFind = function (k) {
+      return scanFind(row).then(function () {
+        var wd = add.title.split(/\s+/);
+        if ((row.matches || []).length || add.artist || k >= Math.min(4, wd.length - 1)) return;
+        row = { title: wd.slice(0, wd.length - k - 1).join(" "), artist: wd.slice(wd.length - k - 1).join(" ").replace(/^the\s+/i, "") };
+        return tryFind(k + 1);
+      });
+    };
+    tryFind(0).then(function () {
+      var ms = (row.matches || []).map(function (m) { return [add.artist ? scanScore(row, m) : Math.max(scanScore(row, m), wordsIn(scanNorm(row.title), scanNorm(m.title + " " + m.artist))), m]; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (a) { return a[1]; }).slice(0, 4);
+      var hits = bookFind(add.singer, { title: add.title, artist: add.artist }).slice(0, 3), mine = hits.map(function (h) { return h.m; });
+      ms = ms.filter(function (m) { return !mine.some(function (b) { return (b.type || 1) === 1 && String(b.songId) === String(m.songId); }); });
+      // their own song (or a community track) that fits well comes first; otherwise KaraFun's best match
+      ms = hits.length && (hits[0].score >= .75 || !ms.length) ? mine.concat(ms) : ms.concat(mine);
+      if (!ms.length) { kjCmdShow('<div class="err">KaraFun has nothing for “' + esc(add.title + (add.artist ? " by " + add.artist : "")) + "”. Check the spelling, or try just the title.</div>"); return; }
+      add.alts = ms; kjAddPick(add, 0); show([add]);
+    });
+  }
   function kjCmdRun() {
     var t = $("kjCmdIn").value.trim(); if (!t) { kjCmdShow(""); return; }
     var show = kjCmdShowPlan = function (p) {
@@ -2999,35 +3111,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="cb"><button data-c="no">Cancel</button><button class="go" data-c="yes">Do it</button></div></div>');
     };
     var add = kjParseAdd(t);
-    if (add) {   // "add Ember singing Goodbye Earl by the Chicks next": find it in KaraFun's catalog first
-      kjCmdShow('<div class="cp">Looking up “' + esc(add.title) + "” in KaraFun…</div>");
-      var row = { title: add.title, artist: add.artist };
-      // no "by": if the words together find nothing, try the last few words as the artist ("goodbye earl the chicks")
-      var tryFind = function (k) {
-        return scanFind(row).then(function () {
-          var wd = add.title.split(/\s+/);
-          if ((row.matches || []).length || add.artist || k >= Math.min(4, wd.length - 1)) return;
-          row = { title: wd.slice(0, wd.length - k - 1).join(" "), artist: wd.slice(wd.length - k - 1).join(" ").replace(/^the\s+/i, "") };
-          return tryFind(k + 1);
-        });
-      };
-      tryFind(0).then(function () {
-        var ms = (row.matches || []).map(function (m) { return [add.artist ? scanScore(row, m) : Math.max(scanScore(row, m), wordsIn(scanNorm(row.title), scanNorm(m.title + " " + m.artist))), m]; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (a) { return a[1]; }).slice(0, 4);
-        var hits = bookFind(add.singer, { title: add.title, artist: add.artist }).slice(0, 3), mine = hits.map(function (h) { return h.m; });
-        ms = ms.filter(function (m) { return !mine.some(function (b) { return (b.type || 1) === 1 && String(b.songId) === String(m.songId); }); });
-        // their own song (or a community track) that fits well comes first; otherwise KaraFun's best match
-        ms = hits.length && (hits[0].score >= .75 || !ms.length) ? mine.concat(ms) : ms.concat(mine);
-        if (!ms.length) { kjCmdShow('<div class="err">KaraFun has nothing for “' + esc(add.title + (add.artist ? " by " + add.artist : "")) + "”. Check the spelling, or try just the title.</div>"); return; }
-        add.alts = ms; kjAddPick(add, 0); show([add]);
-      });
-      return;
-    }
+    if (add) { kjAddFind(add, show); return; }
     var plan = kjParse(t);
     if (plan) { show(plan); return; }
     if (!scanKey() || DEMO) { kjCmdShow('<div class="err">Didn\'t catch that' + (/next|move|remove|key|tempo|skip/.test(t.toLowerCase()) ? " (no signup by that name?)" : "") +
       ". Try: make Ember next · Ember to 3 · remove Ember · skip · Ember key down 2 · add Ember singing Goodbye Earl next</div>"); return; }
     kjCmdShow('<div class="cp">Asking Claude…</div>');
-    kjAskClaude(t).then(show, function (e) { kjCmdShow('<div class="err">' + esc(e.message || String(e)) + "</div>"); });
+    kjAskClaude(t).then(function (p) { var f = p.filter(function (a) { return a.find; })[0]; if (f) kjAddFind(f, show); else show(p); }, function (e) { kjCmdShow('<div class="err">' + esc(e.message || String(e)) + "</div>"); });
   }
   function kjCmdDo() {
     var p = kjCmdPlan; kjCmdPlan = null; if (!p) return;
@@ -3143,7 +3233,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var b = e.target.closest && e.target.closest("[data-nv]"); if (!b) return;
       kjNightView = b.getAttribute("data-nv"); renderNight();
     });
-    $("kjSheetBg").onclick = kjCloseEdit;
+    $("kjSheetBg").onclick = function () { if (document.body.classList.contains("kjmidi")) midiClose(); else kjCloseEdit(); };
     $("kjSheetSave").onclick = function () {
       var E = kjEdit; if (!E) return;
       var nowLive = E.live || (!!current && String(current.id) === String(E.id));   // started while the sheet was open
@@ -3384,7 +3474,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var ks = personKeys(name), k = nameKey(name);
     return kjNight.filter(function (x) { return ks.length === 1 ? personKeys(x.name).indexOf(ks[0]) >= 0 : nameKey(tidyName(x.name)) === nameKey(tidyName(name)); }).length;
   }
-  function nameTagged(n) { var p = people(n); return p.length < 2 ? esc(n) + sungTag(n) : p.map(function (x) { return esc(x) + sungTag(x); }).join(" &amp; "); }
+  function nameTagged(n) { var p = people(n); return p.length < 2 ? esc(n) + sungTag(n) : p.map(function (x) { return esc(x) + sungTag(x); }).join(DUET_SEP); }
+  // Duets in KJ view: a thin divider between the names instead of "&"
+  var DUET_SEP = '<span class="dsep" aria-label="and"></span>';
+  function duetName(n) { var p = people(n); return p.length < 2 ? esc(n) : p.map(esc).join(DUET_SEP); }
   // Songs sung tonight, as a little number next to the name (orange at 3+)
   // Green at 1 song, yellow around 6, red at 11+
   function cntHue(n) { return Math.max(0, 120 - (n - 1) * 12); }
@@ -3468,7 +3561,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     if (cur) {
       var c = info(cur);
-      $("kjNow").innerHTML = '<div class="now" id="kjNowCard"><div class="top"><div class="who">' + (isBreakItem(cur) ? esc(c.singer || "Break") : esc(c.singer || "No name") + '<span class="wave kjwave' + (playerState === 4 ? "" : " still") + '"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>') +
+      $("kjNow").innerHTML = '<div class="now" id="kjNowCard"><div class="top"><div class="who">' + (isBreakItem(cur) ? esc(c.singer || "Break") : (c.singer ? duetName(c.singer) : "No name") + '<span class="wave kjwave' + (playerState === 4 ? "" : " still") + '"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>') +
         '</div><span id="kjLeft"></span></div><div class="what"><span class="st">' + songHTML(c.title, c.artist) + '</span>' +
         (isBreakItem(cur) ? "" : kjBadges(cur, true, true)) + '</div>' + (isBreakItem(cur) ? "" : kjBadges(cur, true)) + '<div class="kbar"><i id="kjBar"></i></div></div>';
       $("kjNowCard").setAttribute("data-edit", isBreakItem(cur) ? "" : String(cur.id));
@@ -4676,14 +4769,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }).catch(function () {});
   }
   setInterval(checkForUpdate, 5 * 60000);
+  // A reload joins KaraFun as a new participant and loses admin, so while this page has admin it
+  // doesn't reload itself: KJ mode shows an Update button instead, and you pick the moment.
+  function keepsAdmin() { return !DEMO && wantsQueueControl() && canManage === true; }
   setInterval(function () {
     if (!updateWaiting || $("view").classList.contains("hidden") || !$("setup").classList.contains("hidden")) return;
+    if (keepsAdmin()) { document.body.classList.add("kjupdate"); return; }
     var between = playerState !== 4 && playerState !== 5;
     if (between || DEMO || Date.now() - updateWaiting > 30 * 60000) {
       var u = new URL(location.href); u.searchParams.set("v", String(Date.now()).slice(-6));
       location.replace(u.toString());
     }
   }, 5000);
+  if ($("kjUpdGo")) $("kjUpdGo").onclick = function () { var u = new URL(location.href); u.searchParams.set("v", String(Date.now()).slice(-6)); location.replace(u.toString()); };
+  // Leaving or reloading: hang up properly so KaraFun frees the name "KJQV KJ" for the next connection
+  // (otherwise it holds it for a while and the new one has to be "KJQV KJ 2").
+  window.addEventListener("pagehide", function () { try { if (client && client.close) client.close(); } catch (e) {} });
 
   // Hide the mouse pointer after a minute without moving; any movement brings it back.
   var cursorTimer = null;
