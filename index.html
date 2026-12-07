@@ -73,17 +73,17 @@
   #sideNext.sbox { border-color: rgb(var(--next)); }
   .sbox .sl { white-space: nowrap; font-size: calc(var(--ov) * 3.7vh); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: rgb(var(--now)); line-height: 1.05; }
   #sideNext .sl { color: #fff; }
-  .sbox .sn { font-size: calc(var(--ov) * 6.2vh); font-weight: 800; text-transform: uppercase; color: rgb(var(--now)); line-height: 1.05; white-space: nowrap; overflow: hidden; }
+  .sbox .sn { text-overflow: clip !important; font-size: calc(var(--ov) * 6.2vh); font-weight: 800; text-transform: uppercase; color: rgb(var(--now)); line-height: 1.05; white-space: nowrap; overflow: hidden; }
   #sideNext .sn { color: rgb(var(--next)); }
   .sbox .st { font-size: calc(var(--ov) * 2.5vh); font-weight: 800; color: #fff; margin-top: .4vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sbox .sa { font-size: calc(var(--ov) * 2.3vh); font-weight: 700; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #sideR .sh { font-size: calc(var(--ol) * 4.2vh); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #ffc27a; text-align: center; padding-bottom: calc(var(--ol) * 1.2vh); border-bottom: .4vh solid rgba(255,255,255,.35); }
+  #sideR .sh { font-size: calc(var(--ol) * 4.2vh); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #e8c46a; text-align: center; padding-bottom: calc(var(--ol) * 1.2vh); border-bottom: .4vh solid rgba(255,255,255,.35); }
   #sideList { flex: 1; min-height: 0; overflow: hidden; }
   #sideList .sr { padding: calc(var(--ol) * 1.1vh) 0 calc(var(--ol) * 1.2vh); border-bottom: .25vh solid rgba(255,255,255,.3); }
   #sideList .srn { display: flex; align-items: baseline; gap: .5vw; }
   #sideList .num { font-size: calc(var(--ol) * 2.6vh); color: rgba(255,255,255,.6); flex: none; width: auto; text-align: left; }
-  #sideList .who { font-size: calc(var(--ol) * 4.6vh); font-weight: 800; text-transform: uppercase; line-height: 1.05; white-space: nowrap; overflow: hidden; flex: 1; max-width: none; padding: 0; margin: 0; }
-  #sideList .what { font-size: calc(var(--ol) * 1.75vh); margin-top: .2vh; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sideList .who { text-overflow: clip !important; font-size: calc(var(--ol) * 3.4vh); font-weight: 800; text-transform: uppercase; line-height: 1.05; white-space: nowrap; overflow: hidden; min-width: 0; flex: 1; max-width: none; padding: 0; margin: 0; }
+  #sideList .what { font-size: calc(var(--ol) * 1.9vh); margin-top: .1vh; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body.sides #brand { top: auto !important; bottom: 2vh; right: 1.2vw; width: 26vh; height: 26vh !important; object-position: bottom right; }
   body.sides.sideqr #brand { right: auto; left: 1.2vw; width: 24vh; height: 24vh !important; object-position: bottom left; }   /* just a QR code: bottom left */
   body.sides #brandQr { top: auto !important; bottom: 2vh; left: 1.2vw; right: auto; width: 24vh; height: 24vh !important; object-position: bottom left; }
@@ -1180,6 +1180,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (params.has("weather")) delete cfg.clock;
     if (params.has("theme")) { delete cfg.qrbg; delete cfg.line; delete cfg.clock; }   // let the theme pick those
     if (/goth/i.test(params.get("theme") || "")) cfg.logo = "https://kjqv.github.io/sample-logo-red.png";   // red logo to match goth
+    // overlay preview: QR bottom left, the sample logo bottom right, coin-flipping every 15 seconds
+    if (/^(overlay|sides?)$/i.test(params.get("layout") || "")) { cfg.qr = "both"; cfg.spin = "on"; cfg.qrswap = "15"; }
   }
   OPTS.forEach(function (k) { if (params.has(k)) cfg[k] = params.get(k); });
   // Themes fill in any setting you didn't set yourself.
@@ -3718,18 +3720,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // and the middle left black. kftop=on leaves the top strip clear for KaraFun's own scrolling queue.
   var SIDES = /^(overlay|sides?)$/i.test(String(cfg.layout || ""));   // layout=overlay (sides still works)
   var ovSmall = /^small$/i.test(String(cfg.ovsize || "")), olMode = String(cfg.ovlist || "").toLowerCase();
-  var OL_NOSONG = /^(off|no|0|false|hide)$/i.test(String(cfg.ovsongs || "")) || off("songs") || off("title");   // Coming Up: names only
+  var OL_NOSONG = /^(off|no|0|false|hide)$/i.test(String(cfg.ovsongs || "")) || off("songs") || off("title");   // Coming Up: tiny song titles unless ovsongs=off
   // ovgrad=<from>-<to> (two hex colors): the Coming Up names fade between them, top to bottom. Default white to grey.
   var ovg = String(cfg.ovgrad || "").match(/^#?([0-9a-f]{6})[-,_ ]+#?([0-9a-f]{6})$/i);
-  var OV_FROM = rgb(ovg ? ovg[1] : "ffffff"), OV_TO = rgb(ovg ? ovg[2] : "8a8a99");
+  var OV_FROM = rgb(ovg ? ovg[1] : "ffee00"), OV_TO = rgb(ovg ? ovg[2] : "ff8c1a");   // default yellow to orange (Timothy's mockup)
   var OVS = ovSmall ? .78 : 1, OLS = olMode === "small" ? (ovSmall ? .46 : .56) : (ovSmall ? .58 : .72);
   if (SIDES) { document.body.classList.toggle("ovsmall", ovSmall); document.body.classList.toggle("olsmall", olMode === "small"); document.body.classList.toggle("oloff", olMode === "off");
-    document.body.classList.add("sides"); if (/^(on|yes|1|true)$/i.test(String(cfg.kftop || ""))) document.body.classList.add("kftop"); }
-  function sideFit(el, max, min) {   // shrink a one-line name until it fits its box
-    var f = max; el.style.fontSize = f + "vh";
-    while (f > min && el.scrollWidth > el.clientWidth + 1) { f -= .2; el.style.fontSize = f.toFixed(1) + "vh"; }
+    document.body.classList.add("sides");
+    if (!hex(cfg.now)) document.body.style.setProperty("--now", "0,200,255");     // overlay defaults from Timothy's mockup:
+    if (!hex(cfg.next)) document.body.style.setProperty("--next", "214,96,214"); // cyan Now Singing, pink Up Next
+    if (/^(on|yes|1|true)$/i.test(String(cfg.kftop || ""))) document.body.classList.add("kftop"); }
+  function sideFit(el, max, min) {   // shrink a one-line name until the whole thing fits its box (never cut off)
+    if (!el) return; var f = max; el.style.fontSize = f + "vh";
+    while (f > .6 && el.scrollWidth > el.clientWidth) { f -= .1; el.style.fontSize = f.toFixed(2) + "vh"; }
+    if (f < max) { f = Math.max(.6, f - .15); el.style.fontSize = f.toFixed(2) + "vh"; }   // a hair of room so rounding never trims a letter
   }
+  var sideArgs = null;   // fit again once fonts load or the window changes size
+  window.addEventListener("resize", function () { if (sideArgs) renderSides.apply(null, sideArgs); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (sideArgs) renderSides.apply(null, sideArgs); });
   function renderSides(nowIt, nextIt, items, onBreak) {
+    sideArgs = [nowIt, nextIt, items, onBreak];
     var box = function (el, label, it, open) {
       if (!it && !open) { el.style.display = "none"; return; }
       el.style.display = "";
@@ -3737,12 +3747,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       el.innerHTML = '<div class="sl">' + esc(label) + '</div><div class="sn">' + esc(l.big) + "</div>" +
         (x ? (x.singer && x.title ? '<div class="st">' + esc(x.title) + "</div>" : "") + (x.singer && x.artist ? '<div class="sa">' + esc(x.artist) + "</div>" : "")
            : '<div class="st">Come sign up!</div>');
-      sideFit(el.querySelector(".sn"), 6.2 * OVS, 2.6 * OVS); sideFit(el.querySelector(".sl"), 3.7 * OVS, 2.2 * OVS);
+      sideFit(el.querySelector(".sn"), 6.2 * OVS, .6); sideFit(el.querySelector(".sl"), 3.7 * OVS, 2.2 * OVS);
     };
     var bs = $("brand").getAttribute("src") || ""; document.body.classList.toggle("sideqr", /^data:image\/svg/.test(bs) && !document.body.classList.contains("qrboth"));
     box($("sideNow"), txt("nowtext", "Now singing"), nowIt, false);
     box($("sideNext"), txt("nexttext", "Up next"), nextIt, !!nowIt && !nextIt);
-    $("sideComing").textContent = txt("comingtext", "Coming up");
+    $("sideComing").textContent = txt("comingtext", "Coming up"); $("sideComing").style.whiteSpace = "nowrap"; $("sideComing").style.overflow = "hidden";
     var list = $("sideList"), place = (!nextIt || isBreakItem(nextIt)) ? 1 : 2, html = "";
     var shown = items.slice(0, comingCount || 8);
     shown.forEach(function (it, i) {
@@ -3755,7 +3765,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("sideR").style.display = shown.length && !onBreak ? "" : "none";
     var rows = list.querySelectorAll(".sr");   // only as many as fit above the logo
     for (var i = rows.length - 1; i > 0 && list.scrollHeight > list.clientHeight + 1; i--) rows[i].parentNode.removeChild(rows[i]);
-    list.querySelectorAll(".who").forEach(function (w) { sideFit(w, 4.6 * OLS, 2.2 * OLS); });
+    sideFit($("sideComing"), 4.2 * OLS, .6);
+    list.querySelectorAll(".who").forEach(function (w) { sideFit(w, 3.4 * OLS, .6); });
   }
 
   // ---------------------------------------------------------------- time left
@@ -4675,8 +4686,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["kftop", "Overlay mode: room for KaraFun's scrolling queue at the top", [["", "Off"], ["on", "On"]]],
     ["ovsize", "Overlay mode: size", [["", "Normal"], ["small", "Small"]]],
     ["ovlist", "Overlay mode: Coming Up list", [["", "Normal"], ["small", "Small"], ["off", "Off"]]],
-    ["ovgrad", "Overlay mode: Coming Up colors", [["", "White to grey"], ["ffe600-ff2a2a", "Yellow to red"], ["ffffff-ffd25e", "White to gold"], ["7ef0ff-c77dff", "Cyan to purple"], ["39ff88-00b3ff", "Green to blue"], ["ff9ad5-ffd6a8", "Pink to peach"]]],
-    ["ovsongs", "Overlay mode: song titles in Coming Up", [["", "Small"], ["off", "Off (names only)"]]],
+    ["ovgrad", "Overlay mode: Coming Up colors", [["", "Yellow to orange"], ["ffffff-8a8a99", "White to grey"], ["ffe600-ff2a2a", "Yellow to red"], ["ffffff-ffd25e", "White to gold"], ["7ef0ff-c77dff", "Cyan to purple"], ["39ff88-00b3ff", "Green to blue"], ["ff9ad5-ffd6a8", "Pink to peach"]]],
+    ["ovsongs", "Overlay mode: song titles in Coming Up", [["", "On (tiny)"], ["off", "Off (names only)"]]],
     ["vu", "Sound bars", [["", "By the name"], ["swap", "By the label"], ["off", "Off"]]],
     ["mic", "Mic by NOW SINGING", [["", "Steady"], ["flicker", "Candle flicker"], ["off", "Off"]]],
     ["mics", "Mics by the label", [["", "One"], ["2", "Two"]]],
