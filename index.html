@@ -1168,7 +1168,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var CFG_KEY = "kqv.cfg";
   var cfg = {};
   try { cfg = JSON.parse(load(CFG_KEY) || "{}") || {}; } catch (e) { cfg = {}; }
-  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop", "ovlist", "ovsize", "ovsongs"];
+  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop", "ovlist", "ovsize", "ovsongs", "ovgrad"];
   // A link with any look options replaces the saved look; a bare link (just code=) keeps it.
   // The preview never uses what this device saved.
   if (DEMO || OPTS.some(function (k) { return params.has(k); })) cfg = {};
@@ -3719,6 +3719,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var SIDES = /^(overlay|sides?)$/i.test(String(cfg.layout || ""));   // layout=overlay (sides still works)
   var ovSmall = /^small$/i.test(String(cfg.ovsize || "")), olMode = String(cfg.ovlist || "").toLowerCase();
   var OL_NOSONG = /^(off|no|0|false|hide)$/i.test(String(cfg.ovsongs || "")) || off("songs") || off("title");   // Coming Up: names only
+  // ovgrad=<from>-<to> (two hex colors): the Coming Up names fade between them, top to bottom. Default white to grey.
+  var ovg = String(cfg.ovgrad || "").match(/^#?([0-9a-f]{6})[-,_ ]+#?([0-9a-f]{6})$/i);
+  var OV_FROM = rgb(ovg ? ovg[1] : "ffffff"), OV_TO = rgb(ovg ? ovg[2] : "8a8a99");
   var OVS = ovSmall ? .78 : 1, OLS = olMode === "small" ? (ovSmall ? .46 : .56) : (ovSmall ? .58 : .72);
   if (SIDES) { document.body.classList.toggle("ovsmall", ovSmall); document.body.classList.toggle("olsmall", olMode === "small"); document.body.classList.toggle("oloff", olMode === "off");
     document.body.classList.add("sides"); if (/^(on|yes|1|true)$/i.test(String(cfg.kftop || ""))) document.body.classList.add("kftop"); }
@@ -3744,7 +3747,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var shown = items.slice(0, comingCount || 8);
     shown.forEach(function (it, i) {
       var x = info(it), t = shown.length > 1 ? i / (shown.length - 1) : 0;
-      var col = "rgb(" + comingFrom.map(function (c, k) { return Math.round(c + (comingTo[k] - c) * t); }).join(",") + ")";
+      var col = "rgb(" + OV_FROM.map(function (c, k) { return Math.round(c + (OV_TO[k] - c) * t); }).join(",") + ")";
       html += '<div class="sr"><div class="srn"><span class="num">' + (isBreakItem(it) ? "" : place++) + '</span><span class="who" style="color:' + col + '">' + esc(line(x).big) +
         "</span></div>" + (x.singer && x.title && !OL_NOSONG ? '<div class="what">' + esc(x.title) + "</div>" : "") + "</div>";
     });
@@ -4672,6 +4675,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["kftop", "Overlay mode: room for KaraFun's scrolling queue at the top", [["", "Off"], ["on", "On"]]],
     ["ovsize", "Overlay mode: size", [["", "Normal"], ["small", "Small"]]],
     ["ovlist", "Overlay mode: Coming Up list", [["", "Normal"], ["small", "Small"], ["off", "Off"]]],
+    ["ovgrad", "Overlay mode: Coming Up colors", [["", "White to grey"], ["ffe600-ff2a2a", "Yellow to red"], ["ffffff-ffd25e", "White to gold"], ["7ef0ff-c77dff", "Cyan to purple"], ["39ff88-00b3ff", "Green to blue"], ["ff9ad5-ffd6a8", "Pink to peach"]]],
     ["ovsongs", "Overlay mode: song titles in Coming Up", [["", "Small"], ["off", "Off (names only)"]]],
     ["vu", "Sound bars", [["", "By the name"], ["swap", "By the label"], ["off", "Off"]]],
     ["mic", "Mic by NOW SINGING", [["", "Steady"], ["flicker", "Candle flicker"], ["off", "Off"]]],
