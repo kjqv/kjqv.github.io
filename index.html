@@ -81,9 +81,10 @@
   #sideR .sh { font-size: calc(var(--ol) * 4.2vh); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #e8c46a; text-align: center; padding-bottom: calc(var(--ol) * 1.2vh); border-bottom: .4vh solid rgba(255,255,255,.35); }
   #sideList { flex: 1; min-height: 0; overflow: hidden; }
   #sideList .sr { padding: calc(var(--ol) * 1.1vh) 0 calc(var(--ol) * 1.2vh); border-bottom: .25vh solid rgba(255,255,255,.3); }
-  #sideList .srn { display: flex; align-items: baseline; gap: .5vw; }
+  #sideList .srn { display: flex; align-items: baseline; justify-content: center; gap: .5vw; }   /* names centered */
+  #sideList .sr { text-align: center; }
   #sideList .num { font-size: calc(var(--ol) * 2.6vh); color: rgba(255,255,255,.6); flex: none; width: auto; text-align: left; }
-  #sideList .who { text-overflow: clip !important; font-size: calc(var(--ol) * 3.4vh); font-weight: 800; text-transform: uppercase; line-height: 1.05; white-space: nowrap; overflow: hidden; min-width: 0; flex: 1; max-width: none; padding: 0; margin: 0; }
+  #sideList .who { text-overflow: clip !important; font-size: calc(var(--ol) * 3.4vh); font-weight: 800; text-transform: uppercase; line-height: 1.05; white-space: nowrap; overflow: hidden; min-width: 0; flex: 0 1 auto; max-width: none; padding: 0; margin: 0; }
   #sideList .what { font-size: calc(var(--ol) * 1.9vh); margin-top: .1vh; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* logo bottom right, as wide as Coming Up, flipping around its own middle */
   body.sides #brand { top: auto !important; bottom: 2vh; right: 1.2vw; width: 26vh !important; height: 26vh !important; object-position: center; transform-origin: 50% 50% !important; }
@@ -1491,15 +1492,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var qr = qrcode(0, "M"); qr.addData(url); qr.make();
       // qrbg= card color behind the code (default white; keep it light so phones can still scan it)
       var qrBg = /^[0-9a-f]{6}$/i.test(String(cfg.qrbg || "")) ? String(cfg.qrbg) : "ffffff";
-      var n = qr.getModuleCount(), pad = 4, cap = String(cfg.qrtext || "SCAN TO SING").slice(0, 24);
+      // qrtext=off: no caption. A slim 2-module border (plenty for phones on a light card) and the caption tucked close.
+      var n = qr.getModuleCount(), pad = 2, cap = /^(off|none|no|hide)$/i.test(String(cfg.qrtext || "").trim()) ? "" : String(cfg.qrtext || "SCAN TO SING").slice(0, 24);
       var drip = cap && dripOn();   // drip=on (goth): the caption bleeds too
-      var w = n + pad * 2, h = w + (cap ? 7 : 0) + (drip ? 4 : 0), d = "";
+      var fs = cap ? Math.min(4.6, (n + pad * 2 - 3) / (cap.length * 0.68)) : 0;
+      var w = n + pad * 2, h = w + (cap ? fs * .95 + .6 : 0) + (drip ? 4 : 0), d = "";
       for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + (c + pad) + " " + (r + pad) + "h1v1h-1z";
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + " " + h + '" shape-rendering="crispEdges">' +
         '<rect width="' + w + '" height="' + h + '" rx="2" fill="#' + qrBg + '"/><path d="' + d + '" fill="#000"/>' +
-        (cap ? '<text x="' + (w / 2) + '" y="' + (w + 3.2) + '" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" ' +
-          'font-size="' + Math.min(4.6, (w - 4) / (cap.length * 0.68)).toFixed(2) + '" fill="' + (drip ? "#2a0000" : "#000") + '">' + esc(cap) + "</text>" : "") +
-        (drip ? dripsSvg(w, w + 3.3) : "") + "</svg>";
+        (cap ? '<text x="' + (w / 2) + '" y="' + (n + pad + fs * .95).toFixed(2) + '" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" ' +
+          'font-size="' + fs.toFixed(2) + '" fill="' + (drip ? "#2a0000" : "#000") + '">' + esc(cap) + "</text>" : "") +
+        (drip ? dripsSvg(w, n + pad + fs * .95 + .1) : "") + "</svg>";
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     } catch (e) { return ""; }
   }
@@ -4738,7 +4741,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["#", "Empty queue and breaks"],
     ["emptytext", "Empty queue", "input", "Queue is empty"],
     ["signuptext", "Under it", "input", "Come sign up to sing!"],
-    ["qrtext", "QR code caption", "input", "SCAN TO SING"],
+    ["qrtext", "QR code caption", "input", "SCAN TO SING (type off for none)"],
     ["lastcalltext", "Under LAST CALL", "input", "Get your drink orders in!"],
     ["musictext", "Music break", "input", "MUSIC BREAK"],
     ["backtext", "Under Music break / Dance party", "input", "Karaoke's back soon"]
