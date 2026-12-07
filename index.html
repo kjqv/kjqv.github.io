@@ -87,9 +87,9 @@
   #sideList .what { font-size: calc(var(--ol) * 1.9vh); margin-top: .1vh; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* logo bottom right, as wide as Coming Up, flipping around its own middle */
   body.sides #brand { top: auto !important; bottom: 2vh; right: 1.2vw; width: 26vh !important; height: 26vh !important; object-position: center; transform-origin: 50% 50% !important; }
-  /* QR code: smaller, centered under the Now Singing / Up Next column */
-  body.sides #brandQr, body.sides.sideqr #brand { top: auto !important; bottom: 3vh; right: auto; width: 17vh !important; height: 17vh !important; object-position: center;
-    left: calc(1.2vw + (17.5vw * var(--ov) - 17vh) / 2); }
+  /* QR code: as wide as the Now Singing / Up Next boxes, under them, a little see-through */
+  body.sides #brandQr, body.sides.sideqr #brand { top: auto !important; bottom: 2vh; right: auto; left: 1.2vw; width: calc(17.5vw * var(--ov)) !important;
+    height: calc(17.5vw * var(--ov)) !important; max-height: 34vh; object-position: center bottom; opacity: .7; }
   /* logosize=<percent>: smaller logo, flush with the right edge, so there is more room between it and the boxes */
   body.logosized:not(.qrboth):not(.intermission) #brand { height: calc(51.8vh * var(--ls)); width: calc(44vh * var(--ls));
     top: calc(51.8vh * (1 - var(--ls)) / 2); right: 2.5vh; transform-origin: calc(100% - 22vh * var(--ls)) 50%; }
