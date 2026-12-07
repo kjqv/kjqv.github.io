@@ -3726,7 +3726,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // and the middle left black. kftop=on leaves the top strip clear for KaraFun's own scrolling queue.
   var SIDES = /^(overlay|sides?)$/i.test(String(cfg.layout || ""));   // layout=overlay (sides still works)
   var ovSmall = /^small$/i.test(String(cfg.ovsize || "")), olMode = String(cfg.ovlist || "").toLowerCase();
-  var OL_NOSONG = /^(off|no|0|false|hide)$/i.test(String(cfg.ovsongs || "")) || off("songs") || off("title");   // Coming Up: tiny song titles unless ovsongs=off
+  var OL_NOSONG = !/^(on|yes|1|true|show)$/i.test(String(cfg.ovsongs || "")) || off("songs") || off("title");   // Coming Up: names only unless ovsongs=on
   // ovgrad=<from>-<to> (two hex colors): the Coming Up names fade between them, top to bottom. Default white to grey.
   var ovg = String(cfg.ovgrad || "").match(/^#?([0-9a-f]{6})[-,_ ]+#?([0-9a-f]{6})$/i);
   var OV_FROM = rgb(ovg ? ovg[1] : "ffee00"), OV_TO = rgb(ovg ? ovg[2] : "ff8c1a");   // default yellow to orange (Timothy's mockup)
@@ -4693,7 +4693,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["ovsize", "Overlay mode: size", [["", "Normal"], ["small", "Small"]]],
     ["ovlist", "Overlay mode: Coming Up list", [["", "Normal"], ["small", "Small"], ["off", "Off"]]],
     ["ovgrad", "Overlay mode: Coming Up colors", [["", "Yellow to orange"], ["ffffff-8a8a99", "White to grey"], ["ffe600-ff2a2a", "Yellow to red"], ["ffffff-ffd25e", "White to gold"], ["7ef0ff-c77dff", "Cyan to purple"], ["39ff88-00b3ff", "Green to blue"], ["ff9ad5-ffd6a8", "Pink to peach"]]],
-    ["ovsongs", "Overlay mode: song titles in Coming Up", [["", "On (tiny)"], ["off", "Off (names only)"]]],
+    ["ovsongs", "Overlay mode: song titles in Coming Up", [["", "Off (names only)"], ["on", "On (tiny)"]]],
     ["vu", "Sound bars", [["", "By the name"], ["swap", "By the label"], ["off", "Off"]]],
     ["mic", "Mic by NOW SINGING", [["", "Steady"], ["flicker", "Candle flicker"], ["off", "Off"]]],
     ["mics", "Mics by the label", [["", "One"], ["2", "Two"]]],
