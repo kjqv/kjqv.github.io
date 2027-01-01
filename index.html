@@ -1202,7 +1202,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var CFG_KEY = "kqv.cfg";
   var cfg = {};
   try { cfg = JSON.parse(load(CFG_KEY) || "{}") || {}; } catch (e) { cfg = {}; }
-  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop", "shout", "shoutevery", "shoutfor", "shoutfrom", "shoutuntil", "countdown", "cdevery", "cdfor", "cdsolid", "fireworks", "ovlist", "ovsize", "ovsongs", "ovgrad"];
+  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop", "shout", "shoutevery", "shoutfor", "shoutfrom", "shoutuntil", "countdown", "cdevery", "cdfor", "cdsolid", "fireworks", "fwcolors", "ovlist", "ovsize", "ovsongs", "ovgrad"];
   // A link with any look options replaces the saved look; a bare link (just code=) keeps it.
   // The preview never uses what this device saved.
   if (DEMO || OPTS.some(function (k) { return params.has(k); })) cfg = {};
@@ -3815,8 +3815,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.body.classList.toggle("cdzero", show && left <= 0);
       if (show) { $("cdTxt").textContent = txt; $("cdLbl").textContent = lbl; if (!on || txt.length !== lastLen) { lastLen = txt.length; document.body.classList.add("counting"); fit(); } }
       if (show !== on) { on = show; document.body.classList.toggle("counting", on);
-        if (FW) { if (on) { $("cdown").style.backgroundImage = "radial-gradient(circle at 50% 50%, rgba(26,20,8,.96), rgba(0,0,0,.98))"; $("cdown").insertBefore(FW.cv, $("cdown").firstChild); }
-          else document.body.insertBefore(FW.cv, $("patLayer").nextSibling); } }
+        if (FW && !on) document.body.insertBefore(FW.cv, $("patLayer").nextSibling); }
+      if (on && FW && FW.cv.parentNode !== $("cdown")) {   // the moving fireworks go behind the numbers (checked each tick: they may start after the countdown)
+        $("cdown").style.backgroundImage = "radial-gradient(circle at 50% 50%, rgba(26,20,8,.96), rgba(0,0,0,.98))"; $("cdown").insertBefore(FW.cv, $("cdown").firstChild); }
     };
     tick(); setInterval(tick, 250); window.addEventListener("resize", function () { if (on) fit(); });
   })();
@@ -5083,7 +5084,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var cv = $("fwCanvas"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
     var lite = document.body.classList.contains("lite") || /^(on|yes|1|true)$/i.test(String(cfg.lite || ""));
     var fps = lite ? 20 : 30, per = lite ? 34 : 60, scale = lite ? .4 : .5;
-    var COLS = ["255,210,77", "255,240,200", "255,255,255", "255,180,60", "255,225,140"];
+    // The Jukebox's logo colors (yellow, blue, light blue/teal, violet, purple), a bit brighter so they glow on black.
+    // fwcolors=ffd24d,ffffff (any hex colors, comma-separated) picks your own.
+    var COLS = ["255,240,20", "47,140,255", "0,210,210", "110,70,255", "176,64,255", "255,240,20"];
+    var fwc = String(cfg.fwcolors || "").split(/[ ,]+/).map(hex).filter(Boolean);
+    if (fwc.length) COLS = fwc.map(function (h) { return rgb(h).join(","); });
     var rockets = [], sparks = [], W = 0, H = 0, last = 0, nextLaunch = 0;
     function size() { W = cv.width = Math.max(1, Math.round(innerWidth * scale)); H = cv.height = Math.max(1, Math.round(innerHeight * scale)); }
     size(); window.addEventListener("resize", size);
