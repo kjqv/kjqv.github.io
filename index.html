@@ -130,6 +130,11 @@
   body.nocursor, body.nocursor * { cursor: none !important; }
   #patLayer { position: fixed; left: 0; right: 0; top: -120px; height: calc(100% + 240px);
     z-index: -1; pointer-events: none; -webkit-animation: patmove 8s linear infinite; animation: patmove 8s linear infinite; will-change: transform; }
+  /* animated fireworks (New Year's Eve theme): behind everything, or behind the countdown numbers */
+  #fwCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: none; }
+  #fwCanvas.on { display: block; }
+  #cdown #fwCanvas { position: absolute; z-index: 0; }
+  #cdLbl, #cdTxt { position: relative; z-index: 1; }
   #brandFx { position: absolute; pointer-events: none; transition: opacity .2s; }
   #brandFx svg { display: block; width: 100%; height: auto; overflow: visible; }
   body.flipping-brand #brandFx { opacity: 0; }
@@ -988,6 +993,7 @@
 
 <!-- Code entry: shown until a KaraFun remote code is saved on this device -->
 <div id="patLayer" class="hidden" aria-hidden="true"></div>
+<canvas id="fwCanvas" aria-hidden="true"></canvas>
 <div id="setup" class="safe hidden">
   <div class="brand">KJQV | UNOFFICIAL QUEUE VIEWER</div>
   <h1>Enter your remote code</h1>
@@ -1196,7 +1202,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var CFG_KEY = "kqv.cfg";
   var cfg = {};
   try { cfg = JSON.parse(load(CFG_KEY) || "{}") || {}; } catch (e) { cfg = {}; }
-  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop", "shout", "shoutevery", "shoutfor", "shoutfrom", "shoutuntil", "countdown", "cdevery", "cdfor", "cdsolid", "ovlist", "ovsize", "ovsongs", "ovgrad"];
+  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop", "shout", "shoutevery", "shoutfor", "shoutfrom", "shoutuntil", "countdown", "cdevery", "cdfor", "cdsolid", "fireworks", "ovlist", "ovsize", "ovsongs", "ovgrad"];
   // A link with any look options replaces the saved look; a bare link (just code=) keeps it.
   // The preview never uses what this device saved.
   if (DEMO || OPTS.some(function (k) { return params.has(k); })) cfg = {};
@@ -1346,7 +1352,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
       // With a moving pattern, only the page itself gets the background, so the pattern layer can sit between
       // it and the screen (iPhones otherwise paint the body's background over it).
-      if (PATS[pat] && scrolling) document.body.style.background = "transparent";
+      if ((PATS[pat] && scrolling) || (typeof FW !== "undefined" && FW)) document.body.style.background = "transparent";   // also for the moving fireworks
     }
     // font=rounded | retro | marker, or the name of any Google Font (e.g. font=Lobster)
     var FONTS = { rounded: "Nunito", retro: "Bungee", marker: "Permanent Marker", pixel: "Press Start 2P", space: "Press Start 2P" };
@@ -3785,6 +3791,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var ty = new Date(target), isNY = ty.getMonth() === 0 && ty.getDate() === 1 && ty.getHours() === 0 && ty.getMinutes() === 0;
     if (isNY) {
       document.body.classList.add("cdny");
+
       $("cdown").style.backgroundImage = 'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'480\' height=\'480\'><g stroke=\'%23ffd24d\' stroke-opacity=\'.30\' stroke-width=\'2.0\' stroke-linecap=\'round\' fill=\'%23ffd24d\' fill-opacity=\'.30\'><path d=\'M132 120L180 119M131 128L174 145M127 134L165 167M122 139L150 182M115 142L126 191M107 142L101 188M99 139L72 188M93 135L58 167M89 127L35 146M88 120L37 119M89 111L47 94M93 105L57 72M98 101L73 61M106 98L95 44M113 98L121 46M121 101L147 58M127 106L163 76M131 111L175 93\'/><circle cx=\'195\' cy=\'135\' r=\'3.8\'/><circle cx=\'185\' cy=\'163\' r=\'3.8\'/><circle cx=\'166\' cy=\'186\' r=\'3.8\'/><circle cx=\'140\' cy=\'201\' r=\'3.8\'/><circle cx=\'110\' cy=\'206\' r=\'3.8\'/><circle cx=\'80\' cy=\'201\' r=\'3.8\'/><circle cx=\'54\' cy=\'186\' r=\'3.8\'/><circle cx=\'35\' cy=\'163\' r=\'3.8\'/><circle cx=\'25\' cy=\'135\' r=\'3.8\'/><circle cx=\'25\' cy=\'105\' r=\'3.8\'/><circle cx=\'35\' cy=\'77\' r=\'3.8\'/><circle cx=\'54\' cy=\'54\' r=\'3.8\'/><circle cx=\'80\' cy=\'39\' r=\'3.8\'/><circle cx=\'110\' cy=\'34\' r=\'3.8\'/><circle cx=\'140\' cy=\'39\' r=\'3.8\'/><circle cx=\'166\' cy=\'54\' r=\'3.8\'/><circle cx=\'185\' cy=\'77\' r=\'3.8\'/><circle cx=\'195\' cy=\'105\' r=\'3.8\'/></g><g stroke=\'%23ffd24d\' stroke-opacity=\'.28\' stroke-width=\'1.6\' stroke-linecap=\'round\' fill=\'%23ffd24d\' fill-opacity=\'.28\'><path d=\'M364 70L396 71M363 76L393 90M359 81L378 105M353 84L359 117M347 84L341 116M341 81L319 108M337 76L309 88M336 69L307 68M337 64L306 49M341 59L320 35M346 57L337 24M353 56L362 25M359 59L379 36M363 64L393 50\'/><circle cx=\'403\' cy=\'82\' r=\'2.8\'/><circle cx=\'392\' cy=\'104\' r=\'2.8\'/><circle cx=\'373\' cy=\'119\' r=\'2.8\'/><circle cx=\'350\' cy=\'124\' r=\'2.8\'/><circle cx=\'327\' cy=\'119\' r=\'2.8\'/><circle cx=\'308\' cy=\'104\' r=\'2.8\'/><circle cx=\'297\' cy=\'82\' r=\'2.8\'/><circle cx=\'297\' cy=\'58\' r=\'2.8\'/><circle cx=\'308\' cy=\'36\' r=\'2.8\'/><circle cx=\'327\' cy=\'21\' r=\'2.8\'/><circle cx=\'350\' cy=\'16\' r=\'2.8\'/><circle cx=\'373\' cy=\'21\' r=\'2.8\'/><circle cx=\'392\' cy=\'36\' r=\'2.8\'/><circle cx=\'403\' cy=\'58\' r=\'2.8\'/></g><g stroke=\'%23ffffff\' stroke-opacity=\'.24\' stroke-width=\'2.4\' stroke-linecap=\'round\' fill=\'%23ffffff\' fill-opacity=\'.24\'><path d=\'M407 320L467 321M405 329L469 352M402 336L453 373M397 341L437 391M388 345L408 411M379 347L377 405M372 345L353 406M365 342L332 393M359 336L315 371M355 329L294 352M353 321L296 323M355 312L291 292M358 305L307 272M364 298L326 244M373 294L354 231M379 293L378 233M388 295L408 231M397 299L432 255M401 304L446 268M405 311L463 291\'/><circle cx=\'481\' cy=\'336\' r=\'4.3\'/><circle cx=\'471\' cy=\'367\' r=\'4.3\'/><circle cx=\'453\' cy=\'393\' r=\'4.3\'/><circle cx=\'427\' cy=\'411\' r=\'4.3\'/><circle cx=\'396\' cy=\'421\' r=\'4.3\'/><circle cx=\'364\' cy=\'421\' r=\'4.3\'/><circle cx=\'333\' cy=\'411\' r=\'4.3\'/><circle cx=\'307\' cy=\'393\' r=\'4.3\'/><circle cx=\'289\' cy=\'367\' r=\'4.3\'/><circle cx=\'279\' cy=\'336\' r=\'4.3\'/><circle cx=\'279\' cy=\'304\' r=\'4.3\'/><circle cx=\'289\' cy=\'273\' r=\'4.3\'/><circle cx=\'307\' cy=\'247\' r=\'4.3\'/><circle cx=\'333\' cy=\'229\' r=\'4.3\'/><circle cx=\'364\' cy=\'219\' r=\'4.3\'/><circle cx=\'396\' cy=\'219\' r=\'4.3\'/><circle cx=\'427\' cy=\'229\' r=\'4.3\'/><circle cx=\'453\' cy=\'247\' r=\'4.3\'/><circle cx=\'471\' cy=\'273\' r=\'4.3\'/><circle cx=\'481\' cy=\'304\' r=\'4.3\'/></g><g stroke=\'%23f2f2ff\' stroke-opacity=\'.26\' stroke-width=\'1.6\' stroke-linecap=\'round\' fill=\'%23f2f2ff\' fill-opacity=\'.26\'><path d=\'M165 380L199 380M164 386L196 400M160 392L183 420M153 395L159 432M147 395L138 431M140 392L120 416M136 386L101 401M135 379L97 378M136 373L105 359M140 368L116 341M146 365L137 334M153 365L159 333M159 368L179 343M164 373L192 357\'/><circle cx=\'208\' cy=\'393\' r=\'2.9\'/><circle cx=\'196\' cy=\'417\' r=\'2.9\'/><circle cx=\'176\' cy=\'434\' r=\'2.9\'/><circle cx=\'150\' cy=\'439\' r=\'2.9\'/><circle cx=\'124\' cy=\'434\' r=\'2.9\'/><circle cx=\'104\' cy=\'417\' r=\'2.9\'/><circle cx=\'92\' cy=\'393\' r=\'2.9\'/><circle cx=\'92\' cy=\'367\' r=\'2.9\'/><circle cx=\'104\' cy=\'343\' r=\'2.9\'/><circle cx=\'124\' cy=\'326\' r=\'2.9\'/><circle cx=\'150\' cy=\'321\' r=\'2.9\'/><circle cx=\'176\' cy=\'326\' r=\'2.9\'/><circle cx=\'196\' cy=\'343\' r=\'2.9\'/><circle cx=\'208\' cy=\'367\' r=\'2.9\'/></g><g stroke=\'%23ffd24d\' stroke-opacity=\'.30\' stroke-width=\'1.6\' stroke-linecap=\'round\' fill=\'%23ffd24d\' fill-opacity=\'.30\'><path d=\'M269 220L289 219M268 224L288 234M264 228L274 244M260 229L261 249M256 228L246 244M252 224L232 235M251 220L230 220M252 216L235 207M255 212L245 196M260 211L261 192M264 212L275 192M268 216L284 206\'/><circle cx=\'293\' cy=\'229\' r=\'2.1\'/><circle cx=\'284\' cy=\'244\' r=\'2.1\'/><circle cx=\'269\' cy=\'253\' r=\'2.1\'/><circle cx=\'251\' cy=\'253\' r=\'2.1\'/><circle cx=\'236\' cy=\'244\' r=\'2.1\'/><circle cx=\'227\' cy=\'229\' r=\'2.1\'/><circle cx=\'227\' cy=\'211\' r=\'2.1\'/><circle cx=\'236\' cy=\'196\' r=\'2.1\'/><circle cx=\'251\' cy=\'187\' r=\'2.1\'/><circle cx=\'269\' cy=\'187\' r=\'2.1\'/><circle cx=\'284\' cy=\'196\' r=\'2.1\'/><circle cx=\'293\' cy=\'211\' r=\'2.1\'/></g><g stroke=\'%23ffd24d\' stroke-opacity=\'.26\' stroke-width=\'1.6\' stroke-linecap=\'round\' fill=\'%23ffd24d\' fill-opacity=\'.26\'><path d=\'M48 280L64 280M46 285L63 296M42 288L47 306M38 288L33 304M34 285L19 297M32 280L13 280M34 276L20 266M38 272L32 253M43 273L49 254M46 276L62 265\'/><circle cx=\'69\' cy=\'289\' r=\'2.0\'/><circle cx=\'58\' cy=\'304\' r=\'2.0\'/><circle cx=\'40\' cy=\'310\' r=\'2.0\'/><circle cx=\'22\' cy=\'304\' r=\'2.0\'/><circle cx=\'11\' cy=\'289\' r=\'2.0\'/><circle cx=\'11\' cy=\'271\' r=\'2.0\'/><circle cx=\'22\' cy=\'256\' r=\'2.0\'/><circle cx=\'40\' cy=\'250\' r=\'2.0\'/><circle cx=\'58\' cy=\'256\' r=\'2.0\'/><circle cx=\'69\' cy=\'271\' r=\'2.0\'/></g><g fill=\'%23ffffff\' fill-opacity=\'.35\'><circle cx=\'116\' cy=\'102\' r=\'1.3\'/><circle cx=\'182\' cy=\'374\' r=\'0.8\'/><circle cx=\'14\' cy=\'404\' r=\'1.1\'/><circle cx=\'132\' cy=\'99\' r=\'1.5\'/><circle cx=\'176\' cy=\'228\' r=\'1.6\'/><circle cx=\'370\' cy=\'178\' r=\'1.8\'/><circle cx=\'186\' cy=\'41\' r=\'1.0\'/><circle cx=\'116\' cy=\'240\' r=\'1.0\'/><circle cx=\'104\' cy=\'247\' r=\'1.4\'/><circle cx=\'460\' cy=\'312\' r=\'1.6\'/><circle cx=\'245\' cy=\'465\' r=\'1.5\'/><circle cx=\'409\' cy=\'329\' r=\'0.9\'/><circle cx=\'338\' cy=\'61\' r=\'1.7\'/><circle cx=\'400\' cy=\'364\' r=\'1.6\'/><circle cx=\'244\' cy=\'455\' r=\'1.0\'/><circle cx=\'404\' cy=\'325\' r=\'1.1\'/><circle cx=\'410\' cy=\'369\' r=\'1.2\'/><circle cx=\'205\' cy=\'380\' r=\'1.7\'/><circle cx=\'371\' cy=\'81\' r=\'1.0\'/><circle cx=\'65\' cy=\'14\' r=\'1.0\'/><circle cx=\'463\' cy=\'238\' r=\'1.6\'/><circle cx=\'74\' cy=\'313\' r=\'1.6\'/><circle cx=\'242\' cy=\'336\' r=\'1.7\'/><circle cx=\'79\' cy=\'280\' r=\'1.3\'/><circle cx=\'10\' cy=\'7\' r=\'1.6\'/><circle cx=\'371\' cy=\'332\' r=\'0.9\'/></g></svg>"), radial-gradient(circle at 50% 50%, rgba(26,20,8,.96), rgba(0,0,0,.98))';
     }
     var every = Math.max(10, parseFloat(cfg.cdevery) || 30) * 1000, dur = Math.max(2, parseFloat(cfg.cdfor) || 5) * 1000;
@@ -3807,7 +3814,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       document.body.classList.toggle("cdzero", show && left <= 0);
       if (show) { $("cdTxt").textContent = txt; $("cdLbl").textContent = lbl; if (!on || txt.length !== lastLen) { lastLen = txt.length; document.body.classList.add("counting"); fit(); } }
-      if (show !== on) { on = show; document.body.classList.toggle("counting", on); }
+      if (show !== on) { on = show; document.body.classList.toggle("counting", on);
+        if (FW) { if (on) { $("cdown").style.backgroundImage = "radial-gradient(circle at 50% 50%, rgba(26,20,8,.96), rgba(0,0,0,.98))"; $("cdown").insertBefore(FW.cv, $("cdown").firstChild); }
+          else document.body.insertBefore(FW.cv, $("patLayer").nextSibling); } }
     };
     tick(); setInterval(tick, 250); window.addEventListener("resize", function () { if (on) fit(); });
   })();
@@ -4832,6 +4841,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["emptytext", "Empty queue", "input", "Queue is empty"],
     ["signuptext", "Under it", "input", "Come sign up to sing!"],
     ["countdown", "New Year's countdown (full screen)", [["", "Automatic on Dec 31"], ["on", "On"], ["off", "Off"]]],
+    ["fireworks", "New Year's Eve fireworks", [["", "Moving"], ["off", "Still (for slow TVs)"]]],
     ["cdevery", "Countdown: every (seconds)", "input", "30"],
     ["cdfor", "Countdown: show for (seconds)", "input", "5"],
     ["cdsolid", "Countdown: stays up for the last (minutes)", "input", "10"],
@@ -5062,6 +5072,56 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   setInterval(function () { if (window.scrollY < 290) hideSilkBar(); }, 5000);
 
   // ---------------------------------------------------------------- start
+  // Animated fireworks, old-screensaver style: rockets go up and burst into gold and white sparks that fall and fade.
+  // On with the New Year's Eve theme (fireworks=off for the still pattern instead). Drawn at half resolution and
+  // 30 frames a second (20 and fewer sparks in Simple GFX mode) so slow TVs keep up.
+  var FW = null;
+  (function () {
+    var nye = cfg.pattern === "fireworks" && (cfg.now || "").toLowerCase() === "ffd24d" || /^(on|yes|1|true)$/i.test(String(cfg.fireworks || ""));
+    if (!nye || /^(off|no|0|false)$/i.test(String(cfg.fireworks || "")) || KJ) return;
+    if (cfg.pattern === "fireworks") cfg.pattern = "";   // the moving ones replace the still pattern
+    var cv = $("fwCanvas"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
+    var lite = document.body.classList.contains("lite") || /^(on|yes|1|true)$/i.test(String(cfg.lite || ""));
+    var fps = lite ? 20 : 30, per = lite ? 34 : 60, scale = lite ? .4 : .5;
+    var COLS = ["255,210,77", "255,240,200", "255,255,255", "255,180,60", "255,225,140"];
+    var rockets = [], sparks = [], W = 0, H = 0, last = 0, nextLaunch = 0;
+    function size() { W = cv.width = Math.max(1, Math.round(innerWidth * scale)); H = cv.height = Math.max(1, Math.round(innerHeight * scale)); }
+    size(); window.addEventListener("resize", size);
+    function launch() {
+      rockets.push({ x: W * (.15 + Math.random() * .7), y: H, vx: (Math.random() - .5) * W * .0015, vy: -H * (.022 + Math.random() * .008),
+        top: H * (.12 + Math.random() * .35), c: COLS[Math.floor(Math.random() * COLS.length)] });
+    }
+    function burst(r) {
+      var n = per * (.7 + Math.random() * .6), sp = H * (.006 + Math.random() * .004), c2 = Math.random() < .35 ? COLS[Math.floor(Math.random() * COLS.length)] : r.c;
+      for (var i = 0; i < n; i++) {
+        var a = Math.PI * 2 * i / n + Math.random() * .2, v = sp * (.55 + Math.random() * .5);
+        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: .012 + Math.random() * .012, c: i % 3 ? r.c : c2 });
+      }
+    }
+    function frame(t) {
+      requestAnimationFrame(frame);
+      if (t - last < 1000 / fps) return; last = t;
+      if (document.hidden) return;
+      // fade what's there toward see-through, so trails glow behind the names without darkening them
+      ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      if (t > nextLaunch) { launch(); if (Math.random() < .3) launch(); nextLaunch = t + 700 + Math.random() * 1100; }
+      var lw = Math.max(1, H / 360);
+      for (var i = rockets.length - 1; i >= 0; i--) {
+        var r = rockets[i]; r.x += r.vx; r.y += r.vy; r.vy *= .985;
+        ctx.fillStyle = "rgba(" + r.c + ",.9)"; ctx.fillRect(r.x - lw / 2, r.y, lw, lw * 3);
+        if (r.y <= r.top || r.vy > -H * .004) { burst(r); rockets.splice(i, 1); }
+      }
+      for (var j = sparks.length - 1; j >= 0; j--) {
+        var p = sparks[j]; p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + H * .00025; p.life -= p.fade;
+        if (p.life <= 0) { sparks.splice(j, 1); continue; }
+        ctx.fillStyle = "rgba(" + p.c + "," + Math.min(1, p.life * 1.3).toFixed(2) + ")"; ctx.fillRect(p.x, p.y, lw * 1.4, lw * 1.4);
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+    cv.classList.add("on"); requestAnimationFrame(frame);
+    FW = { cv: cv };
+  })();
   applyLook();
   if (params.has("code")) save(STORE_KEY, code);
   if (params.has("reset") && !params.has("code")) { save(STORE_KEY, null); code = ""; }
