@@ -66,6 +66,15 @@
   body.lite.shouting #shout { animation: none; }
   @keyframes shoutin { from { opacity: 0; } to { opacity: 1; } }
   @keyframes shoutpulse { 50% { transform: scale(1.04); } }
+  /* countdown=: New Year's (or any) countdown, full screen */
+  #cdown { display: none; position: fixed; inset: 0; z-index: 901; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 50%, rgba(30,10,60,.95), rgba(0,0,0,.98)); }
+  body.counting #cdown { display: flex; }
+  #cdLbl { font-size: 7vh; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; opacity: .85; margin-bottom: 2vh; }
+  #cdTxt { font-weight: 900; line-height: 1; color: rgb(var(--now)); font-variant-numeric: tabular-nums; text-align: center; text-transform: uppercase;
+    text-shadow: 0 0 4vh rgba(var(--now), .55); }
+  body.cdzero #cdTxt { animation: shoutpulse 1s ease-in-out infinite; }
+  body.lite #cdTxt { text-shadow: none; animation: none !important; }
   #sides { display: none; }
   body.sides, body.sides #view { background: #000 !important; }
   body.sides #view.safe { inset: 0; }   /* the whole screen: OBS lines it up with KaraFun's output */
@@ -1094,6 +1103,7 @@
   <div id="sides" aria-hidden="true"><div id="sideL"><div id="sideNow" class="sbox"></div><div id="sideNext" class="sbox"></div></div>
     <div id="sideR"><div id="sideComing" class="sh"></div><div id="sideList"></div></div></div>
   <div id="shout" aria-live="polite"><div id="shoutTxt"></div></div>
+  <div id="cdown" aria-live="off"><div id="cdLbl"></div><div id="cdTxt"></div></div>
   <div id="pill">Connecting…</div>
   <div id="menu" class="hidden">
     <button id="btnFull">Full screen</button>
@@ -1183,7 +1193,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var CFG_KEY = "kqv.cfg";
   var cfg = {};
   try { cfg = JSON.parse(load(CFG_KEY) || "{}") || {}; } catch (e) { cfg = {}; }
-  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop", "shout", "shoutevery", "shoutfor", "shoutfrom", "shoutuntil", "ovlist", "ovsize", "ovsongs", "ovgrad"];
+  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop", "shout", "shoutevery", "shoutfor", "shoutfrom", "shoutuntil", "countdown", "cdevery", "cdfor", "cdsolid", "ovlist", "ovsize", "ovsongs", "ovgrad"];
   // A link with any look options replaces the saved look; a bare link (just code=) keeps it.
   // The preview never uses what this device saved.
   if (DEMO || OPTS.some(function (k) { return params.has(k); })) cfg = {};
@@ -3754,6 +3764,38 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
     tick(); setInterval(tick, 1000); window.addEventListener("resize", function () { if (on) fit(); });
   })();
+  // ---- countdown=on (next New Year's midnight) or countdown=2027-01-01T00:00: full screen for cdfor seconds (default 5)
+  // every cdevery seconds (default 30) in the last 12 hours, then stays up for the last cdsolid minutes (default 10),
+  // then "Happy New Year!" for 15 minutes. Uses this screen's own clock.
+  (function () {
+    var c = String(cfg.countdown || "").trim(); if (!c || /^(off|no|0|false)$/i.test(c)) return;
+    var now0 = new Date(), target = /^(on|yes|1|true)$/i.test(c) ? new Date(now0.getFullYear() + 1, 0, 1).getTime() : new Date(c.replace(" ", "T")).getTime();
+    if (isNaN(target)) return;
+    var ty = new Date(target), isNY = ty.getMonth() === 0 && ty.getDate() === 1 && ty.getHours() === 0 && ty.getMinutes() === 0;
+    var every = Math.max(10, parseFloat(cfg.cdevery) || 30) * 1000, dur = Math.max(2, parseFloat(cfg.cdfor) || 5) * 1000;
+    var solid = Math.max(0, parseFloat(cfg.cdsolid === "" || cfg.cdsolid == null ? 10 : cfg.cdsolid)) * 60000;
+    var on = false, lastLen = -1;
+    var fit = function () {
+      var el = $("cdTxt"), f = 40; el.style.fontSize = f + "vh";
+      while (f > 6 && (el.scrollWidth > innerWidth * .92 || el.scrollHeight > innerHeight * .62)) { f -= .5; el.style.fontSize = f + "vh"; }
+    };
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var tick = function () {
+      var now = Date.now(), left = target - now, show = false, txt = "", lbl = "";
+      if (left > 0 && left <= 12 * 3600000) {
+        show = left <= solid || (now % every) < dur;
+        var s = Math.ceil(left / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+        txt = s <= 60 ? String(s) : h ? h + ":" + pad(m) + ":" + pad(sec) : m + ":" + pad(sec);
+        lbl = isNY ? "Countdown to " + ty.getFullYear() : "Countdown";
+      } else if (left <= 0 && left > -15 * 60000) {
+        show = true; txt = isNY ? "Happy New Year!" : "It's time!"; lbl = isNY ? String(ty.getFullYear()) : "";
+      }
+      document.body.classList.toggle("cdzero", show && left <= 0);
+      if (show) { $("cdTxt").textContent = txt; $("cdLbl").textContent = lbl; if (!on || txt.length !== lastLen) { lastLen = txt.length; document.body.classList.add("counting"); fit(); } }
+      if (show !== on) { on = show; document.body.classList.toggle("counting", on); }
+    };
+    tick(); setInterval(tick, 250); window.addEventListener("resize", function () { if (on) fit(); });
+  })();
   // ---- Overlay mode (layout=overlay): for OBS setups that key KaraFun's green-screen lyrics over KJQV.
   // Now Singing and Up Next stacked top left, Coming Up down the right, QR bottom left, logo bottom right,
   // and the middle left black. kftop=on leaves the top strip clear for KaraFun's own scrolling queue.
@@ -4774,6 +4816,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["#", "Empty queue and breaks"],
     ["emptytext", "Empty queue", "input", "Queue is empty"],
     ["signuptext", "Under it", "input", "Come sign up to sing!"],
+    ["countdown", "New Year's countdown (full screen)", [["", "Off"], ["on", "On"]]],
+    ["cdevery", "Countdown: every (seconds)", "input", "30"],
+    ["cdfor", "Countdown: show for (seconds)", "input", "5"],
+    ["cdsolid", "Countdown: stays up for the last (minutes)", "input", "10"],
     ["shout", "Full-screen message (blank for none)", "input", "Happy Birthday Mike!!!"],
     ["shoutevery", "Full-screen message: every (minutes)", "input", "10"],
     ["shoutfor", "Full-screen message: show for (seconds)", "input", "15"],
