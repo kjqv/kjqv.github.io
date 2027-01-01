@@ -387,6 +387,12 @@
   body.emptyq:not(.intermission) #view:not(.nologo) #empty .emic { display: none; }
   body.emptyq:not(.intermission) #view:not(.nologo) #empty .ebig { font-size: 10vh; }
   body.emptyq:not(.intermission) #view:not(.nologo) #empty .esub { font-size: 4.4vh; }
+  /* After closing time (closeat=) with an empty queue: no message, just the logo filling the screen over the background or fireworks */
+  body.emptyq.emptyq.closed:not(.intermission):not(.sides):not(.qrboth) #view:not(.nologo) #brand,
+  body.emptyq.closed:not(.intermission):not(.sides) #view:not(.nologo) #eqFlip { top: 4vh; height: calc(100% - 8vh); }
+  body.emptyq.emptyq.closed:not(.intermission):not(.sides) #view:not(.nologo) #top,
+  body.emptyq.emptyq.closed:not(.intermission):not(.sides) #view:not(.nologo) #empty,
+  body.emptyq.emptyq.closed:not(.intermission):not(.sides) #view:not(.nologo) #nextWrap { display: none !important; }
   /* qr=both with an empty queue: one big picture in the middle that coin-flips between your logo and the QR code */
   #eqFlip { display: none; position: absolute; top: 4vh; left: 0; right: 0; width: 100%; height: calc(100% - 38vh); object-fit: contain;
     object-position: center; transition: transform .38s ease-in; transform: perspective(120vh) rotateY(0deg); }
@@ -1202,7 +1208,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var CFG_KEY = "kqv.cfg";
   var cfg = {};
   try { cfg = JSON.parse(load(CFG_KEY) || "{}") || {}; } catch (e) { cfg = {}; }
-  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop", "shout", "shoutevery", "shoutfor", "shoutfrom", "shoutuntil", "countdown", "cdevery", "cdfor", "cdsolid", "fireworks", "fwcolors", "ovlist", "ovsize", "ovsongs", "ovgrad"];
+  var OPTS = ["logo", "bg1", "bg2", "up1", "up2", "now", "next", "icons", "pulse", "songs", "title", "artist", "count", "time", "font", "idle", "clock", "eta", "gap", "long", "dance", "numbers", "line", "theme", "bgimg", "pattern", "mic", "mics", "excited", "dots", "equity", "upin", "align", "vu", "applause", "qr", "qrtext", "qrbg", "drip", "scroll", "nextflicker", "flourish", "qrswap", "caps", "spotlight", "spin", "logosize", "vignette", "flicker", "away", "spottime", "lite", "wipe", "nowtext", "nexttext", "comingtext", "noisetext", "thankstext", "thankssub", "emptytext", "signuptext", "lastcalltext", "musictext", "backtext", "ban", "banalert", "banmove", "kjcontrols", "keys", "autotune", "weather", "songreveal", "vx5", "photoscan", "kjrows", "bpm", "tune", "layout", "kftop", "shout", "shoutevery", "shoutfor", "shoutfrom", "shoutuntil", "countdown", "cdevery", "cdfor", "cdsolid", "fireworks", "fwcolors", "closeat", "ovlist", "ovsize", "ovsongs", "ovgrad"];
   // A link with any look options replaces the saved look; a bare link (just code=) keeps it.
   // The preview never uses what this device saved.
   if (DEMO || OPTS.some(function (k) { return params.has(k); })) cfg = {};
@@ -1434,6 +1440,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var ef = $("eqFlip"), efQr = false; ef.src = logo;
       splitTimer = setInterval(function () {
         if (!document.body.classList.contains("emptyq")) return;
+        if (!efQr && document.body.classList.contains("closed")) return;   // after closing: stay on the logo
         ef.classList.add("flipping");
         setTimeout(function () { efQr = !efQr; ef.src = efQr ? qrSvg : logo; setTimeout(function () { ef.classList.remove("flipping"); }, 60); }, 380);
       }, swapSec * 1000);
@@ -1455,6 +1462,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       img.src = logo;
       // Coin flip: turn edge-on, swap the picture, turn back.
       splitTimer = setInterval(function () {
+        if (!showingQr && document.body.classList.contains("closed") && document.body.classList.contains("emptyq")) return;   // after closing: stay on the logo
         img.classList.add("flipping"); document.body.classList.add("flipping-brand");
         setTimeout(function () {
           showingQr = !showingQr; img.src = showingQr ? qrSvg : logo;
@@ -3821,6 +3829,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
     tick(); setInterval(tick, 250); window.addEventListener("resize", function () { if (on) fit(); });
   })();
+  // ---- closeat=1:50 (this screen's clock, am/pm or 24-hour): from then until 6am an empty queue shows just your logo,
+  // full screen, with no QUEUE IS EMPTY. On by itself at 1:50am on New Year's night with the fireworks; closeat=off skips it.
+  (function () {
+    if (KJ) return;
+    var c = String(cfg.closeat || "").trim().toLowerCase(), m = c.match(/^(\d{1,2})(?::?(\d{2}))?\s*([ap])?m?$/), at = null;
+    if (m && +m[1] < 24 && +(m[2] || 0) < 60) at = (m[3] ? +m[1] % 12 + (m[3] === "p" ? 12 : 0) : +m[1]) * 60 + +(m[2] || 0);
+    var tick = function () {
+      var d = new Date(), n = d.getHours() * 60 + d.getMinutes(), a = at;
+      if (!c && FW && d.getMonth() === 0 && d.getDate() === 1) a = 110;
+      var hasLogo = /^https?:\/\//i.test(String(cfg.logo || ""));
+      document.body.classList.toggle("closed", a !== null && hasLogo && (a < 360 ? n >= a && n < 360 : n >= a || n < 360));
+    };
+    setTimeout(tick, 0); setInterval(tick, 5000);
+  })();
   // ---- Overlay mode (layout=overlay): for OBS setups that key KaraFun's green-screen lyrics over KJQV.
   // Now Singing and Up Next stacked top left, Coming Up down the right, QR bottom left, logo bottom right,
   // and the middle left black. kftop=on leaves the top strip clear for KaraFun's own scrolling queue.
@@ -4841,6 +4863,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["#", "Empty queue and breaks"],
     ["emptytext", "Empty queue", "input", "Queue is empty"],
     ["signuptext", "Under it", "input", "Come sign up to sing!"],
+    ["closeat", "After this time, empty queue shows only the logo (until 6am)", "input", "1:50am (blank: never)"],
     ["countdown", "New Year's countdown (full screen)", [["", "Automatic on Dec 31"], ["on", "On"], ["off", "Off"]]],
     ["fireworks", "New Year's Eve fireworks", [["", "Moving"], ["off", "Still (for slow TVs)"]]],
     ["cdevery", "Countdown: every (seconds)", "input", "30"],
