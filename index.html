@@ -3768,7 +3768,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // every cdevery seconds (default 30) in the last 12 hours, then stays up for the last cdsolid minutes (default 10),
   // then "Happy New Year!" for 15 minutes. Uses this screen's own clock.
   (function () {
-    var c = String(cfg.countdown || "").trim(); if (!c || /^(off|no|0|false)$/i.test(c)) return;
+    var c = String(cfg.countdown || "").trim();
+    if (!c && !KJ) { var d0 = new Date(); if (d0.getMonth() === 11 && d0.getDate() === 31) c = "on"; }   // automatic on New Year's Eve (TV screens)
+    if (!c || /^(off|no|0|false)$/i.test(c)) return;
     var now0 = new Date(), target = /^(on|yes|1|true)$/i.test(c) ? new Date(now0.getFullYear() + 1, 0, 1).getTime() : new Date(c.replace(" ", "T")).getTime();
     if (isNaN(target)) return;
     var ty = new Date(target), isNY = ty.getMonth() === 0 && ty.getDate() === 1 && ty.getHours() === 0 && ty.getMinutes() === 0;
@@ -4816,7 +4818,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["#", "Empty queue and breaks"],
     ["emptytext", "Empty queue", "input", "Queue is empty"],
     ["signuptext", "Under it", "input", "Come sign up to sing!"],
-    ["countdown", "New Year's countdown (full screen)", [["", "Off"], ["on", "On"]]],
+    ["countdown", "New Year's countdown (full screen)", [["", "Automatic on Dec 31"], ["on", "On"], ["off", "Off"]]],
     ["cdevery", "Countdown: every (seconds)", "input", "30"],
     ["cdfor", "Countdown: show for (seconds)", "input", "5"],
     ["cdsolid", "Countdown: stays up for the last (minutes)", "input", "10"],
