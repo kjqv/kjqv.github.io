@@ -1227,7 +1227,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function applyTheme() {
     var tn = String(cfg.theme || "").toLowerCase().replace(/[^a-z]/g, "");
     var now0 = new Date(), nyeNow = (now0.getMonth() === 11 && now0.getDate() === 31) || (now0.getMonth() === 0 && now0.getDate() === 1 && now0.getHours() < 6);
-    if (/^(nye|newyear|newyears|newyearseve)$/.test(tn) || (nyeNow && /^(holiday|holidays|xmas|christmas)$/.test(tn) && !/^(off|no|0|false)$/i.test(String(cfg.countdown || "")))) tn = "nye";   // Holiday theme turns NYE on Dec 31
+    if (/^(nye|newyear|newyears|newyearseve)$/.test(tn) || (nyeNow && !/^(on|yes|1|true)$/i.test(params.get("kj") || "") && !/^(off|no|0|false)$/i.test(String(cfg.countdown || "")))) tn = "nye";   // every TV screen goes NYE on Dec 31 (countdown=off skips it)
     var t = THEMES[tn === "gothclub" ? "goth" : /^(xmas|christmas|holidays)$/.test(tn) ? "holiday" : /^(thanksgiving|fall|autumn)$/.test(tn) ? "turkey" : tn];   // old name still works
     if (t) for (var k in t) if (cfg[k] === undefined || cfg[k] === "") cfg[k] = t[k];
   }
